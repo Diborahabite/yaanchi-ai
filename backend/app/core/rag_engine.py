@@ -11,13 +11,14 @@ from pathlib import Path
 
 from app.services.vector_store import SimpleVectorStore
 
-# Path to the legal knowledge base (relative to project root)
+# Path to legal knowledge bases (relative to project root)
 DATA_FILE = Path(__file__).parent.parent / "data" / "proclamation_1156_2019.json"
+ILO_FILE = Path(__file__).parent.parent / "data" / "ilo_conventions.json"
 
 DISCLAIMER = (
     "This information is provided for educational purposes only and is based on "
-    "Ethiopian Labour Proclamation No. 1156/2019. It does not constitute legal advice. "
-    "For specific legal matters, please consult a qualified labour lawyer."
+    "Ethiopian Labour Proclamation No. 1156/2019 and International Labour Organization (ILO) Conventions. "
+    "It does not constitute formal legal representation."
 )
 
 
@@ -26,12 +27,13 @@ class RAGEngine:
     Retrieval-Augmented Generation engine for labour-law Q&A.
 
     On startup:
-    1. Loads article documents from the JSON knowledge base.
-    2. Indexes them in SimpleVectorStore using TF-IDF.
+    1. Loads article documents from Ethiopian Labour Proclamation 1156/2019.
+    2. Loads International Labour Organization (ILO) Conventions.
+    3. Indexes both in SimpleVectorStore using TF-IDF.
 
     On query:
-    1. Retrieves the top-k most relevant articles.
-    2. Synthesises a structured answer with citations.
+    1. Retrieves the top-k most relevant articles and ILO standards.
+    2. Synthesises a structured answer with dual legal citations.
     """
 
     def __init__(self, vector_db_path: str = "./chroma_db") -> None:
@@ -50,18 +52,69 @@ class RAGEngine:
             return
 
         articles = self._read_articles()
+        conventions = self._read_ilo_conventions()
+
         docs = [
             {
                 "id": art["id"],
                 "article": art["article"],
                 "title": art.get("title", ""),
-                "text": f"{art['article']}: {art.get('title', '')}. {art['text']}",
+                "text": f"{art['article']}: {art.get('title', '')} ({art.get('amharic_title', '')}). {art['text']}",
                 "raw_text": art["text"],
             }
             for art in articles
         ]
+
+        for conv in conventions:
+            docs.append({
+                "id": conv["id"],
+                "article": conv["convention"],
+                "title": conv.get("title", ""),
+                "text": f"{conv['convention']}: {conv.get('title', '')} ({conv.get('amharic_title', '')}). {conv.get('proclamation_reference', '')}. {conv['text']} {conv.get('amharic_text', '')}",
+                "raw_text": f"{conv['text']} {conv.get('amharic_text', '')}",
+            })
+
         self._store.add_documents(docs)
         self._loaded = True
+
+    def _read_ilo_conventions(self) -> list[dict]:
+        """Read ILO Conventions from JSON knowledge base with fallback."""
+        try:
+            if ILO_FILE.exists():
+                with open(ILO_FILE, encoding="utf-8") as fh:
+                    data = json.load(fh)
+                return data.get("conventions", [])
+        except Exception:
+            pass
+        return [
+            {
+                "id": "ilo_c183",
+                "convention": "ILO Convention No. 183 (C183)",
+                "title": "Maternity Protection",
+                "amharic_title": "የወሊድ ጥበቃ ስምምነት 183",
+                "proclamation_reference": "Proclamation 1156/2019 Article 88",
+                "text": "ILO C183 mandates at least 14 weeks maternity leave, non-discrimination, job protection, and daily breastfeeding breaks.",
+                "amharic_text": "የዓለም አቀፍ የሥራ ድርጅት የወሊድ ጥበቃ ስምምነት 183 እና የአዋጅ ቁጥር 1156/2011 አንቀጽ 88 (120 ተከታታይ ቀናት የወሊድ ፈቃድ)::",
+            },
+            {
+                "id": "ilo_c190",
+                "convention": "ILO Convention No. 190 (C190)",
+                "title": "Violence and Harassment",
+                "amharic_title": "የሥራ ቦታ ጥቃትና ወሲባዊ ትንኮሳ ስምምነት 190",
+                "proclamation_reference": "Proclamation 1156/2019 Article 14(1)(f) and Article 32(1)(b)",
+                "text": "ILO C190 protects all workers from gender-based violence and sexual harassment. Proclamation 1156/2019 grants unilateral contract termination, 90 days' compensation, and severance.",
+                "amharic_text": "የዓለም አቀፍ የሥራ ድርጅት ስምምነት 190 እና የአዋጅ ቁጥር 1156/2011 አንቀጽ 14/32 (የ90 ቀናት ካሳ እና ስንብት)::",
+            },
+            {
+                "id": "ilo_c155",
+                "convention": "ILO Convention No. 155 (C155)",
+                "title": "Occupational Safety and Health",
+                "amharic_title": "የሥራ ላይ ደህንነትና ጤንነት ስምምነት 155",
+                "proclamation_reference": "Proclamation 1156/2019 Article 92",
+                "text": "ILO C155 mandates free personal protective equipment (PPE) and safe machinery. Workers have the right to remove themselves from imminent danger.",
+                "amharic_text": "የዓለም አቀፍ የሥራ ድርጅት ስምምነት 155 እና የአዋጅ ቁጥር 1156/2011 አንቀጽ 92 (ነፃ የደህንነት መከላከያ መሣሪያ PPE)::",
+            },
+        ]
 
     def _read_articles(self) -> list[dict]:
         """Read articles from the JSON knowledge base, with a hard-coded fallback."""

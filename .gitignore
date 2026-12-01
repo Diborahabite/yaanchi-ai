@@ -5,6 +5,7 @@ __pycache__/
 
 # Virtual environments
 venv/
+backend/venv/
 .venv/
 env/
 ENV/
@@ -16,6 +17,7 @@ htmlcov/
 
 # Node & Expo
 node_modules/
+mobile/node_modules/
 .expo/
 .expo-shared/
 dist/
@@ -26,6 +28,8 @@ yarn-error.log*
 
 # Environment & local settings
 .env
+backend/.env
+mobile/.env
 .env.local
 *.local
 

@@ -18,7 +18,12 @@ def get_cfa_credentials() -> tuple[str, str]:
     """Retrieve CFA credentials from environment or application settings."""
     settings = get_settings()
     base_url = os.getenv("CFA_API_BASE_URL") or settings.CFA_API_BASE_URL
-    api_key = os.getenv("CFA_TEAM_API_KEY") or settings.CFA_TEAM_API_KEY
+    api_key = (
+        os.getenv("CFA_AI_API_KEY")
+        or os.getenv("CFA_TEAM_API_KEY")
+        or getattr(settings, "CFA_AI_API_KEY", "")
+        or settings.CFA_TEAM_API_KEY
+    )
     return base_url.rstrip("/"), api_key
 
 
@@ -49,13 +54,14 @@ async def query_sandbox_ai(
     """
     base_url, api_key = get_cfa_credentials()
 
-    if not api_key or api_key == "your_actual_team_api_key_here":
+    if not api_key or api_key in ("your_actual_team_api_key_here", "your_actual_cfa_key_here"):
         raise ValueError(
-            "CFA_TEAM_API_KEY is not configured. Please set CFA_TEAM_API_KEY in your .env file."
+            "CFA_AI_API_KEY is not configured. Please set CFA_AI_API_KEY in your .env file."
         )
 
     headers = {
         "Authorization": f"Bearer {api_key}",
+        "x-litellm-api-key": api_key,
         "Content-Type": "application/json",
     }
 
@@ -64,17 +70,33 @@ async def query_sandbox_ai(
         messages.append({"role": "system", "content": system_prompt})
     messages.append({"role": "user", "content": prompt})
 
+    # Default model group available on CFA Gateway
+    chosen_model = (
+        "bedrock-mistral-mistral-large-2402-v1-0"
+        if model in ("default", "", None)
+        else model
+    )
+
     payload = {
-        "model": model,
+        "model": chosen_model,
         "messages": messages,
     }
 
+    # Normalize endpoint URL (ensuring /v1/chat/completions)
+    if base_url.endswith("/v1"):
+        endpoint = f"{base_url}/chat/completions"
+    elif "/chat/completions" in base_url:
+        endpoint = base_url
+    else:
+        endpoint = f"{base_url}/v1/chat/completions"
+
     async with httpx.AsyncClient() as client:
         response = await client.post(
-            f"{base_url}/chat/completions",
+            endpoint,
             json=payload,
             headers=headers,
             timeout=timeout,
         )
         response.raise_for_status()
         return response.json()
+

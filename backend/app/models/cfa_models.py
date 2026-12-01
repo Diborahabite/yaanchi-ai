@@ -24,3 +24,23 @@ class CFAChatResponse(BaseModel):
     data: Optional[dict[str, Any]] = None
     content: Optional[str] = None
     error: Optional[str] = None
+
+
+class WorkerQuery(BaseModel):
+    message: str = Field(..., description="Worker's legal or workplace question")
+    language: str = Field("Amharic", description="Language: Amharic, Afaan Oromoo, Tigrinya, or English")
+    session_history: list[dict[str, Any]] = Field(default_factory=list, description="Prior conversation history")
+
+
+class OvertimeCalculationRequest(BaseModel):
+    monthly_salary: float = Field(..., gt=0, description="Basic monthly salary in ETB")
+    hours: float = Field(..., ge=0, description="Overtime hours worked")
+    rate_type: str = Field("day", description="'day' (1.5x), 'night' (1.75x), 'rest_day' (2.0x), 'holiday' (2.5x)")
+
+
+class OvertimeCalculationResponse(BaseModel):
+    hourly_rate_etb: float
+    multiplier: float
+    overtime_pay_etb: float
+
+

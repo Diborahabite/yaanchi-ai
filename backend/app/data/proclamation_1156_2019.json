@@ -1,113 +1,103 @@
 {
-  "title": "Ethiopian Federal Labour Proclamation No. 1156/2019",
+  "title": "Ethiopian Federal Labour Proclamation No. 1156/2019 and ILO Standards",
   "articles": [
     {
       "id": "art_61",
       "article": "Article 61",
-      "title": "Normal Working Hours",
-      "text": "The normal working hours of an employee shall not exceed eight (8) hours per day or forty-eight (48) hours per week."
+      "title": "Normal Working Hours (ILO C1 & C14)",
+      "amharic_title": "መደበኛ የሥራ ሰዓት",
+      "text": "The normal working hours of an employee shall not exceed eight (8) hours per day or forty-eight (48) hours per week, in alignment with ILO Convention No. 1 and Convention No. 14."
     },
     {
       "id": "art_62",
       "article": "Article 62",
       "title": "Rest Periods",
+      "amharic_title": "የዕረፍት ጊዜያት",
       "text": "Every employee shall be entitled to a continuous rest period of not less than eight (8) hours between two consecutive working days."
     },
     {
       "id": "art_63",
       "article": "Article 63",
-      "title": "Weekly Rest",
-      "text": "Every employee shall be entitled to a continuous rest period of not less than twenty-four (24) hours in every seven-day period."
+      "title": "Weekly Rest (ILO C14)",
+      "amharic_title": "የሳምንት ዕረፍት",
+      "text": "Every employee shall be entitled to a continuous rest period of not less than twenty-four (24) hours in every seven-day period, normally on Sunday."
     },
     {
       "id": "art_64",
       "article": "Article 64",
       "title": "Public Holidays",
+      "amharic_title": "የሕዝብ በዓላት",
       "text": "Employees shall be entitled to public holidays as declared by law without deduction of pay."
     },
     {
       "id": "art_65",
       "article": "Article 65",
       "title": "Annual Leave",
-      "text": "Every employee shall be entitled to annual leave with pay at the rate of one working day for each month of service."
+      "amharic_title": "ዓመታዊ የዕረፍት ፈቃድ",
+      "text": "Every employee shall be entitled to uninterrupted annual leave with full pay at the rate of 16 working days for the first year of service, plus one additional day for every two additional years of service."
     },
     {
       "id": "art_66",
       "article": "Article 66",
       "title": "Sick Leave",
-      "text": "An employee who is unable to work due to sickness shall be entitled to sick leave with full pay for the first month and half pay for the second month."
-    },
-    {
-      "id": "art_67",
-      "article": "Article 67",
-      "title": "Maternity Leave",
-      "text": "A female employee shall be entitled to maternity leave of not less than ninety (90) consecutive days, of which at least forty-five (45) days shall be taken after confinement."
+      "amharic_title": "የሕመም ፈቃድ",
+      "text": "An employee who has completed probation and is unable to work due to sickness is entitled to sick leave up to six months: 1st month 100% wage, 2nd & 3rd months 50% wage, 4th to 6th months unpaid."
     },
     {
       "id": "art_68",
       "article": "Article 68",
       "title": "Overtime Pay Rate",
-      "text": "An employee who works overtime on a normal working day shall be entitled to one and one-half (1.5) times the normal hourly rate of pay for each hour of overtime work."
-    },
-    {
-      "id": "art_69",
-      "article": "Article 69",
-      "title": "Rest Day and Holiday Overtime",
-      "text": "An employee required to work on a rest day or public holiday shall be entitled to twice (2.0x) the normal hourly rate of pay in addition to the normal daily wage."
+      "amharic_title": "የትርፍ ሰዓት ክፍያ ተመኖች",
+      "text": "Overtime pay multipliers on standard hourly wage: Daytime (6am-10pm) 1.5x; Nighttime (10pm-6am) 1.75x; Weekly rest day 2.0x; Public holiday 2.5x. Standard monthly divisor is 208 hours."
     },
     {
       "id": "art_70",
       "article": "Article 70",
-      "title": "Maximum Overtime Hours",
-      "text": "Overtime work shall not exceed two (2) hours per day and ten (10) hours per week. Any overtime in excess of these limits requires written consent of the employee and approval from the Labour Inspection authority."
+      "title": "Maximum Overtime Limits",
+      "amharic_title": "የትርፍ ሰዓት ገደብ",
+      "text": "Overtime work shall not exceed four (4) hours in a day or twelve (12) hours in a week."
     },
     {
-      "id": "art_12",
-      "article": "Article 12",
-      "title": "Written Contract",
-      "text": "An employment contract may be made orally or in writing. However, a contract for a definite period of more than one month or for a specified piece of work shall be in writing."
-    },
-    {
-      "id": "art_24",
-      "article": "Article 24",
-      "title": "Termination by Employer",
-      "text": "An employer may terminate an employment contract without notice for a valid reason related to the employee's conduct or work performance, following a disciplinary hearing."
-    },
-    {
-      "id": "art_28",
-      "article": "Article 28",
-      "title": "Severance Pay",
-      "text": "An employee whose contract is terminated by the employer for reasons not related to the employee's fault shall be entitled to severance pay calculated at the rate of thirty (30) days wages per year of service."
-    },
-    {
-      "id": "art_32",
-      "article": "Article 32",
-      "title": "Grievance Procedure",
-      "text": "Any dispute arising from the interpretation or application of an employment contract or collective agreement shall first be submitted to the internal grievance committee before referral to a labour relations board."
-    },
-    {
-      "id": "art_42",
-      "article": "Article 42",
-      "title": "Prohibition of Forced Labour",
-      "text": "No person shall be required to perform forced or compulsory labour. Any violation of this provision is punishable under the applicable penal law."
-    },
-    {
-      "id": "art_43",
-      "article": "Article 43",
-      "title": "Non-Discrimination",
-      "text": "No employer shall discriminate against an employee on grounds of sex, religion, political opinion, nationality, ethnic origin, social status, marital status, or family responsibility."
-    },
-    {
-      "id": "art_44",
-      "article": "Article 44",
-      "title": "Equal Pay",
-      "text": "An employer shall pay equal remuneration to male and female employees for work of equal value."
+      "id": "art_87",
+      "article": "Article 87",
+      "title": "Special Protection for Women & Pregnant Workers (ILO C111 & C183)",
+      "amharic_title": "ለሴትና ለነፍሰ ጡር ሠራተኞች የሚደረግ ልዩ ጥበቃ",
+      "text": "Women shall not be discriminated against in employment or remuneration on grounds of sex. Assigning pregnant workers to night work (10:00 PM to 6:00 AM) or overtime work is strictly prohibited."
     },
     {
       "id": "art_88",
       "article": "Article 88",
-      "title": "Occupational Safety",
-      "text": "Every employer is required to take all necessary measures to ensure the occupational safety and health of workers, including providing protective equipment and training."
+      "title": "Maternity Leave (ILO C183 Maternity Protection)",
+      "amharic_title": "የወሊድ ፈቃድ (120 ተከታታይ ቀናት)",
+      "text": "A pregnant employee shall be granted a period of 30 consecutive days of prenatal leave with pay before confinement, and a period of 90 consecutive days of postnatal leave with full pay after confinement, totaling 120 consecutive days with full wage, exceeding the 14-week baseline of ILO Convention No. 183."
+    },
+    {
+      "id": "art_14",
+      "article": "Article 14",
+      "title": "Prohibited Acts - Harassment & Violence (ILO C190)",
+      "amharic_title": "የተከለከሉ ድርጊቶች - ወሲባዊ ትንኮሳና ጥቃት",
+      "text": "Under Article 14(1)(f), it is strictly unlawful for an employer or co-worker to commit sexual harassment, sexual violence, or gender discrimination in the workplace, reflecting ILO Convention No. 190."
+    },
+    {
+      "id": "art_32",
+      "article": "Article 32",
+      "title": "Termination for Harassment - Special Compensation (ILO C190)",
+      "amharic_title": "በወሲባዊ ትንኮሳ ምክንያት ውል ማቋረጥና የ90 ቀናት ካሳ",
+      "text": "An employee subjected to sexual harassment or violence has the right to terminate her contract without notice (Article 32(1)(b)) and receives severance pay plus special compensation equal to ninety (90) days' daily wages (Article 39)."
+    },
+    {
+      "id": "art_92",
+      "article": "Article 92",
+      "title": "Occupational Safety and Health (ILO C155)",
+      "amharic_title": "የሥራ ላይ ደህንነትና ጤንነት (PPE)",
+      "text": "Employers must take all necessary occupational safety measures, provide free personal protective equipment (PPE), and ensure safe factory conditions under ILO Convention No. 155."
+    },
+    {
+      "id": "art_113",
+      "article": "Article 113",
+      "title": "Trade Union Formation & Freedom of Association (ILO C87 & C98)",
+      "amharic_title": "የሠራተኛ ማህበር ነፃነትና መደራጀት",
+      "text": "Workers have the inviolable legal right to form and join trade unions without prior authorization, guaranteed under ILO Convention No. 87 and No. 98."
     }
   ]
 }
