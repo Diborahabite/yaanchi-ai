@@ -122,3 +122,76 @@ def test_legal_qa_ghost_mode(client: TestClient) -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["session_purged"] is True
+
+
+def test_legal_qa_amharic_framing(client: TestClient) -> None:
+    """Step 4 No-AI lookup wraps English statutory output with Amharic header/footer when language='am'."""
+    payload = {"question": "የወሊድ ፈቃድ ስንት ቀናት ነው?", "language": "am", "ghost_mode": True}
+    response = client.post("/api/v1/legal-qa", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert "1156/2019" in data["answer"]
+    assert "በእንግሊዝኛ ቀርቧል" in data["answer"]
+    assert "Article 88" in data["answer"] or "183" in data["answer"]
+    assert "ትምህርታዊ የሕግ መረጃ" in data["answer"]
+
+
+def test_prompts_and_citations_standardized() -> None:
+    """Ensure active prompts standardize 1156/2019, cite Art. 88 for maternity, and isolate verified channels."""
+    from app.config import (
+        ENABLE_CONVERSATION_MEMORY,
+        MAX_HISTORY_TURNS,
+        OFFLINE_HOTLINE_NUMBER,
+        VERIFIED_SUPPORT_CHANNELS,
+        trim_session_history,
+    )
+    from rag_service import LABOR_RIGHTS_GROUNDING_PROMPT
+    from app.services.cfa_rag_service import LABOR_RIGHTS_SYSTEM_PROMPT
+
+    assert "1156/2019" in LABOR_RIGHTS_GROUNDING_PROMPT
+    assert "Article 88" in LABOR_RIGHTS_GROUNDING_PROMPT
+    assert "Article 87" in LABOR_RIGHTS_GROUNDING_PROMPT
+    assert len(VERIFIED_SUPPORT_CHANNELS) >= 3
+    assert OFFLINE_HOTLINE_NUMBER == "6922"
+    assert isinstance(ENABLE_CONVERSATION_MEMORY, bool)
+    assert MAX_HISTORY_TURNS == 4
+
+    sample = [{"role": "user", "content": f"q{i}"} for i in range(12)]
+    trimmed = trim_session_history(sample)
+    assert len(trimmed) == MAX_HISTORY_TURNS * 2
+    assert trimmed[-1]["content"] == "q11"
+
+    assert "1156/2019" in LABOR_RIGHTS_SYSTEM_PROMPT
+    assert "Article 88" in LABOR_RIGHTS_SYSTEM_PROMPT
+    assert "{verified_channels}" in LABOR_RIGHTS_SYSTEM_PROMPT
+
+
+def test_dynamic_sources_relevance_and_dedupe() -> None:
+    """Verify citation footer omits unrelated harassment badges and deduplicates ILO labels."""
+    from rag_service import extract_dynamic_sources
+
+    maternity_chunks = [
+        {"article": "ILO Convention No. 183 (C183)", "text": "Maternity leave 14 weeks under ILO C183 and Article 88 (120 days)."},
+        {"article": "Article 14", "text": "Unrelated chunk mentioning sexual harassment and violence.", "relevance_score": 0.1},
+    ]
+    sources, citation = extract_dynamic_sources(
+        maternity_chunks,
+        user_query="የወሊድ ፈቃድ ስንት ቀናት ነው?",
+        answer_text="ሰላም! በአዋጅ ቁጥር 1156/2019 አንቀጽ 88 እና ILO C183 መሠረት የወሊድ ፈቃድ 120 ቀናት ነው።",
+    )
+    assert not any("14/32" in s or "190" in s for s in sources)
+    ilo_183_count = sum(1 for s in sources if "183" in s)
+    assert ilo_183_count == 1
+    assert "183" in citation
+
+    ot_chunks = [
+        {"article": "Article 68", "text": "Overtime pay rate 1.5x 1.75x 2.0x 2.5x."},
+        {"article": "Article 14", "text": "Harassment Article 14(1)(f) and 32(1)(b).", "relevance_score": 0.05},
+    ]
+    ot_sources, _ = extract_dynamic_sources(
+        ot_chunks,
+        user_query="የትርፍ ሰዓት ክፍያ ስሌት እንዴት ነው?",
+        answer_text="በአንቀጽ 68 መሠረት የቀን ትርፍ ሰዓት በ1.5x ይሰላል።",
+    )
+    assert not any("14/32" in s or "190" in s for s in ot_sources)
+    assert any("68" in s for s in ot_sources)

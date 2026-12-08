@@ -14,6 +14,46 @@ env_path = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=env_path)
 
 
+# Centralized, configurable verified support channels so Assistants A, B, and C
+# never hallucinate unverified phone numbers or addresses.
+# TODO: Replace placeholder notes with verified local hotline/office contacts before production release.
+VERIFIED_SUPPORT_CHANNELS: list[str] = [
+    "Ministry of Labor and Skills (MoLS) / Local Labor Inspector Office",
+    "Factory Trade Union Representative / Workers' Committee",
+    "Local Legal Aid Center / Ethiopian Women Lawyers Association (EWLA) (verify active hotline locally)",
+]
+
+# Step 5 offline fallback hotline constant.
+# TODO: Verify active toll-free worker hotline before production
+OFFLINE_HOTLINE_NUMBER: str = "6922"
+
+# Conversation memory configuration (synchronized with frontend index.html):
+# Bounded multi-turn window of MAX_HISTORY_TURNS user/assistant turn pairs (in-memory only).
+# Set ENABLE_CONVERSATION_MEMORY = False or MAX_HISTORY_TURNS = 0 for strict single-turn stateless requests.
+ENABLE_CONVERSATION_MEMORY: bool = True
+MAX_HISTORY_TURNS: int = 4
+
+
+def get_verified_support_channels_block() -> str:
+    """Return formatted bulleted string of verified institutional escalation channels."""
+    return "\n".join(f"- {ch}" for ch in VERIFIED_SUPPORT_CHANNELS)
+
+
+def trim_session_history(session_history: list[dict] | None) -> list[dict]:
+    """
+    Apply centralized conversation memory policy to incoming session_history.
+    Returns sanitized {role, content} entries bounded to MAX_HISTORY_TURNS turns,
+    or an empty list when ENABLE_CONVERSATION_MEMORY is False.
+    """
+    if not ENABLE_CONVERSATION_MEMORY or MAX_HISTORY_TURNS <= 0 or not session_history:
+        return []
+    sanitized: list[dict] = []
+    for msg in session_history:
+        if isinstance(msg, dict) and msg.get("role") in ("user", "assistant") and msg.get("content"):
+            sanitized.append({"role": msg["role"], "content": str(msg["content"])})
+    return sanitized[-(MAX_HISTORY_TURNS * 2):]
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",

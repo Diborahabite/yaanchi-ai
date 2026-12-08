@@ -133,7 +133,8 @@ All calculations follow **Ethiopian Labour Proclamation No. 1156/2019**:
 | Art. 68 | Standard Overtime | **1.5×** normal hourly rate |
 | Art. 69 | Rest-Day / Holiday | **2.0×** normal hourly rate |
 | Art. 70 | Overtime Limits | Max **2 hrs/day**, **10 hrs/week** |
-| Art. 67 | Maternity Leave | 90 consecutive days |
+| Art. 87 | Pregnancy Protection | No night work (10 PM–6 AM) or overtime |
+| Art. 88 | Maternity Leave | 120 consecutive days (30 prenatal + 90 postnatal, full pay) |
 | Art. 65 | Annual Leave | 1 day per month of service |
 
 ---

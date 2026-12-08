@@ -80,6 +80,8 @@ async def query_sandbox_ai(
     payload = {
         "model": chosen_model,
         "messages": messages,
+        "max_tokens": 900,
+        "temperature": 0.2,
     }
 
     # Normalize endpoint URL (ensuring /v1/chat/completions)

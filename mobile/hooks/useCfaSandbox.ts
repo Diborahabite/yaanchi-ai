@@ -1,6 +1,7 @@
 /**
  * mobile/hooks/useCfaSandbox.ts
- * React Hook for communicating with the CFA AI Sandbox API
+ * @deprecated INACTIVE (Assistant D) — Legacy direct sandbox hook without RAG grounding.
+ * The mobile client currently uses the Step 4 deterministic lookup path (`useLegalQA` -> `/api/v1/legal-qa`).
  */
 
 import { useState } from 'react';

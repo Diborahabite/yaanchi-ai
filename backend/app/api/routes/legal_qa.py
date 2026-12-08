@@ -43,7 +43,7 @@ async def legal_qa(
     """
     rag_engine = request.app.state.rag_engine
 
-    raw = rag_engine.answer(request_body.question)
+    raw = rag_engine.answer(request_body.question, language=request_body.language)
 
     # Build typed sources
     sources = [

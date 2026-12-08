@@ -33,7 +33,7 @@ const SAMPLE_QUESTIONS = [
   {
     amharic: 'የወሊድ ፈቃድ ስንት ቀናት ነው?',
     english: 'What is the maternity leave entitlement?',
-    tag: 'Maternity (Art. 67)',
+    tag: 'Maternity (Art. 88)',
   },
   {
     amharic: 'መደበኛ የሥራ ሰዓት ስንት ነው?',

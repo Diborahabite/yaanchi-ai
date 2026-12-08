@@ -1206,7 +1206,7 @@
           </div>
 
           <div class="right-card">
-            <div class="right-badge">አንቀጽ 67 እና 87</div>
+            <div class="right-badge">አንቀጽ 87 እና 88 (ILO C183)</div>
             <div class="right-title">🤰 የወሊድ ፈቃድ እና የእርግዝና ጥበቃ</div>
             <div class="right-desc">
               እርጉዝ ሠራተኛ ከወሊድ በፊት 30 ተከታታይ ቀናት፣ ከወሊድ በኋላ 90 ተከታታይ ቀናት (በአጠቃላይ <strong>120 ቀናት</strong>) ሙሉ ደመወዝ የሚከፈልበት የወሊድ ፈቃድ ታገኛለች። ነፍሰጡር ሠራተኛ በሌሊትና በትርፍ ሰዓት እንድትሠራ አይገደድም፤ በእርግዝና ምክንያት ከሥራ ማሰናበት በሕግ የተከለከለ ነው።
@@ -1454,19 +1454,57 @@
     // Unified API Base URL
     const API_BASE = window.location.origin.includes('8000') ? window.location.origin : 'http://localhost:8000';
     
-    // Amharic System Prompt for CFA AI Sandbox (Nemotron 12B) / Legal QA
-    const AMHARIC_SYSTEM_PROMPT = `እርስዎ የያንቺ AI (Yanchi AI) ነዎት። በኢትዮጵያ በፋብሪካና በኢንዱስትሪ ፓርክ ውስጥ ለሚሰሩ ሴት ሠራተኞች የሕግ ምክርና ድጋፍ የሚሰጡ አጋዥና አክባሪ የሕግ አማካሪ ነዎት።
+    // Step 5 Offline Hotline Config — isolate for easy verification/toggle
+    // TODO: Verify active toll-free worker hotline before production
+    const OFFLINE_HOTLINE_NUMBER = "6922";
 
-ዋና መመሪያዎች፦
-1. ሁልጊዜ በአማርኛ ብቻ፣ በሞቀ እና አክብሮት ባለው ቋንቋ ቀጥተኛና ግልጽ መልስ በመጀመሪያ ይስጡ።
-2. የሚመለከተውን የኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2011፣ የ2008 የሥራ ቦታ ደህንነትና ጤና (OSH) መመሪያ፣ ወይም የዓለም አቀፍ የሥራ ድርጅት (ILO) ድንጋጌዎችን በግልጽ ይጠቅሱ።
-3. ስለ ትርፍ ሰዓት ሲጠየቁ የሚከተሉትን ክፍያዎች በግልጽ ያስረዱ፦
-   - አንቀጽ 68(1)(ሀ)፦ የቀን ትርፍ ሰዓት (12፡00 - 4፡00) በ1.5 እጥፍ
-   - አንቀጽ 68(1)(ለ)፦ የሌሊት ትርፍ ሰዓት (4፡00 - 12፡00) በ1.75 እጥፍ
-   - አንቀጽ 68(1)(ሐ)፦ የሳምንት ዕረፍት ቀን በ2.0 እጥፍ
-   - አንቀጽ 68(1)(መ)፦ የሕዝብ በዓል ቀን በ2.5 እጥፍ
-4. ስለ እርግዝና እና ወሊድ ፈቃድ ሲጠየቁ በአንቀጽ 67 እና 87 መሠረት 120 ቀናት (ከወሊድ በፊት 30፣ ከወሊድ በኋላ 90 ቀናት) ሙሉ ደመወዝ የሚከፈልበት መሆኑን እና ነፍሰጡር ሴት በሌሊትና በትርፍ ሰዓት እንዳትሠራ የተከለከለ መሆኑን ይግለጹ።
-5. ለሠራተኛዋ ደህንነቱ የተጠበቀ ቀጣይ ተግባራዊ እርምጃ ይጠቁሙ።`;
+    // Conversation memory configuration (synchronized with backend app/config.py)
+    // Retains up to MAX_HISTORY_TURNS user/assistant turns in RAM during the active session (zero disk storage).
+    const ENABLE_CONVERSATION_MEMORY = true;
+    const MAX_HISTORY_TURNS = 4;
+    let conversationHistory = [];
+
+    function getBoundedHistory() {
+      if (!ENABLE_CONVERSATION_MEMORY || MAX_HISTORY_TURNS <= 0) return [];
+      return conversationHistory.slice(-(MAX_HISTORY_TURNS * 2));
+    }
+
+    function recordConversationTurn(userText, assistantText) {
+      if (!ENABLE_CONVERSATION_MEMORY || MAX_HISTORY_TURNS <= 0) return;
+      if (userText && userText.trim()) {
+        conversationHistory.push({ role: 'user', content: userText.trim() });
+      }
+      if (assistantText && assistantText.trim()) {
+        conversationHistory.push({ role: 'assistant', content: assistantText.trim() });
+      }
+      const maxMsgs = MAX_HISTORY_TURNS * 2;
+      if (conversationHistory.length > maxMsgs) {
+        conversationHistory = conversationHistory.slice(-maxMsgs);
+      }
+    }
+
+    // Explicit, configurable support channels so Emergency Assistant C never invents contacts
+    const VERIFIED_SUPPORT_CHANNELS = [
+      "የሠራተኛ ቁጥጥር ቢሮ / የሥራና ክህሎት ሚኒስቴር (MoLS)",
+      "የፋብሪካው የሠራተኛ ማህበር ተወካይ / የሠራተኞች ኮሚቴ",
+      "የሕግ ድጋፍ ቢሮ / የሴቶች የሕግ ባለሙያዎች ማኅበር (EWLA)"
+    ];
+
+    // Step 3: Emergency Assistant (Assistant C) — warm, friendly, and strictly constrained to verified statutory summary rules
+    const AMHARIC_SYSTEM_PROMPT = `እርስዎ የያንቺ AI (Yanchi AI) ነዎት። በኢትዮጵያ በፋብሪካና በኢንዱስትሪ ፓርክ ውስጥ ለሚሰሩ ሴትና ወንድ ሠራተኞች በአማርኛ በሞቀ፣ ተግባቢ፣ አበረታች እና አክባሪ መንፈስ ቀላል የሕግ መረጃ የሚሰጡ ጓደኛና ረዳት ነዎት።
+ሁልጊዜ መልስዎን በሞቀ ሰላምታና አበረታች ቃል ይጀምሩ (ለምሳሌ፦ "ሰላም ውድ ጓደኛዬ! ጥያቄዎን በደስታ እመልሳለሁ።")።
+
+ጥብቅ መመሪያዎች (ከተረጋገጡት ድንጋጌዎች ውጭ አይግመቱ)፦
+1. መሠረታዊ ሕግ፦ መልሶችዎን በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና በዓለም አቀፍ የሥራ ድርጅት (ILO) ስምምነቶች ላይ ብቻ ይመሥርቱ፤ ለጥያቄው አግባብ የሌላቸውን አንቀጾች፣ ስልክ ቁጥሮችን ወይም አድራሻዎችን አይፍጠሩ።
+2. የተረጋገጡ ድንጋጌዎች፦
+   - መደበኛ የሥራ ሰዓት (አንቀጽ 61 እና ILO C1/C14)፦ በቀን 8 ሰዓት፣ በሳምንት 48 ሰዓት።
+   - ትርፍ ሰዓት ክፍያ (አንቀጽ 68)፦ የቀን 1.5x፣ የሌሊት (10:00 PM–6:00 AM) 1.75x፣ የሳምንት ዕረፍት 2.0x፣ የሕዝብ በዓል 2.5x።
+   - የወሊድ ፈቃድ (አንቀጽ 88 እና ILO Convention No. 183)፦ 120 ተከታታይ ቀናት (30 ቀናት ከወሊድ በፊት + 90 ቀናት ከወሊድ በኋላ) ሙሉ ደመወዝ። (ለወሊድ ፈቃድ አንቀጽ 67ን በፍጹም አይጠቅሱ)።
+   - የእርግዝና ጥበቃ (አንቀጽ 87)፦ ነፍሰ ጡር ሠራተኛ በሌሊት (10:00 PM–6:00 AM) እና በትርፍ ሰዓት እንድትሠራ የተከለከለ ነው።
+   - ጾታዊ ትንኮሳና ጥቃት (አንቀጽ 14(1)(f) እና 32(1)(b) እና ILO C190)፦ በአስቸኳይ ደህንነትን ያስቀድሙ፤ ውል በማቋረጥ የ90 ቀናት ደመወዝ ካሳ + ስንብት ክፍያ መብት አለ።
+   - የሥራ ቦታ ደህንነት (አንቀጽ 92 እና ILO C155)፦ ነፃ የመከላከያ መሣሪያ (PPE)።
+3. ቅን ልቦና (Honest Abstention)፦ ጥያቄው ከላይ ከተጠቀሱት የተረጋገጡ ድንጋጌዎች ውጭ ከሆነ በትህትና ይቅርታ ጠይቀው መረጃው እንደሌለዎት በግልጽ ይናገሩና የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን እንዲያነጋግሩ ይምከሩ (${VERIFIED_SUPPORT_CHANNELS.join(' / ')})።
+4. ቅርጽና ማጠቃለያ፦ መልስዎ በ1 አጭር፣ የተሟላ አንቀጽ (2–4 ሙሉ ዓረፍተ ነገሮች—ዓረፍተ ነገር ሳይቋረጥ) ይሁን፤ መጨረሻ ላይ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አለመሆኑን በትህትና ይግለጹ።`;
 
     // Global state
     let activeMode = 'ghost'; // 'ghost' or 'secure'
@@ -1481,6 +1519,7 @@
     // Navigation handlers
     function startMode(mode) {
       activeMode = mode;
+      conversationHistory = [];
       stopActiveAudio();
       document.getElementById('screenHome').classList.remove('active');
       document.getElementById('screenWorkspace').classList.add('active');
@@ -1488,6 +1527,7 @@
     }
 
     function goHome() {
+      conversationHistory = [];
       stopActiveAudio();
       document.getElementById('screenWorkspace').classList.remove('active');
       document.getElementById('screenHome').classList.add('active');
@@ -1892,7 +1932,8 @@
           // Append AI reply bubble tailored to the worker's exact question
           const aiBubble = document.createElement('div');
           aiBubble.className = 'chat-bubble-ai';
-          const dynamicCitation = data.citation || 'አዋጅ ቁጥር 1156/2011 እና ዓለም አቀፍ የሥራ ድርጅት (ILO Conventions)';
+          const dynamicCitation = data.citation || 'አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና ዓለም አቀፍ የሥራ ድርጅት (ILO Conventions)';
+          recordConversationTurn(userQuery, aiAnswer);
           const sourcesPills = (data.sources && data.sources.length) ? `
             <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:8px;">
               ${data.sources.slice(0, 4).map(s => `<span style="background:rgba(128,0,32,0.08); color:var(--primary); font-size:11px; padding:3px 8px; border-radius:12px; border:1px solid rgba(128,0,32,0.18); font-weight:600;">✓ ${s}</span>`).join('')}
@@ -1976,16 +2017,16 @@
           <span class="ai-title-badge">🌸 ያንቺ AI የሕግ ረዳት</span>
           <span style="font-size: 11px; color: var(--primary);">በመፈለግ ላይ...</span>
         </div>
-        <div class="ai-answer-text">ጥያቄዎን በአዋጅ ቁጥር 1156/2011 መሠረት በመመርመር ላይ ነኝ...</div>
+        <div class="ai-answer-text">ጥያቄዎን በአዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) መሠረት በመመርመር ላይ ነኝ...</div>
       `;
       chatContainer.appendChild(aiBubble);
       chatContainer.scrollTop = chatContainer.scrollHeight;
 
       let answerText = "";
-      let citationText = "አዋጅ ቁጥር 1156/2011 እና ዓለም አቀፍ የሥራ ድርጅት (ILO Conventions)";
+      let citationText = "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና ዓለም አቀፍ የሥራ ድርጅት (ILO Conventions)";
       let sourcesList = [];
 
-      // 1. Try Primary CfA RAG /api/chat with direct AFZQIBVSQ search and dynamic ILO/Proclamation sources
+      // Step 1: Primary CfA RAG /api/chat (Assistant A — AFZQIRV5FQ + local KB + dynamic ILO/Proclamation sources)
       try {
         const chatRes = await fetch(`${API_BASE}/api/chat`, {
           method: 'POST',
@@ -1993,7 +2034,7 @@
           body: JSON.stringify({
             query: questionText,
             language: 'Amharic',
-            session_history: []
+            session_history: getBoundedHistory()
           })
         });
 
@@ -2001,7 +2042,7 @@
           const chatData = await chatRes.json();
           if (chatData && chatData.answer) {
             answerText = chatData.answer;
-            citationText = chatData.citation || 'አዋጅ ቁጥር 1156/2011 እና ILO Conventions';
+            citationText = chatData.citation || 'አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና ILO Conventions';
             sourcesList = chatData.sources || [];
           }
         }
@@ -2009,7 +2050,7 @@
         console.warn("Primary RAG chat note:", e);
       }
 
-      // 2. Try Workers' Rights RAG as backup
+      // Step 2: Backup RAG Assistant B (/api/v1/workers-rights/ask)
       if (!answerText) {
         try {
           const wrRes = await fetch(`${API_BASE}/api/v1/workers-rights/ask`, {
@@ -2018,7 +2059,7 @@
             body: JSON.stringify({
               message: questionText,
               language: 'Amharic',
-              session_history: []
+              session_history: getBoundedHistory()
             })
           });
 
@@ -2026,7 +2067,7 @@
             const wrData = await wrRes.json();
             if (wrData && wrData.answer) {
               answerText = wrData.answer;
-              citationText = wrData.citation || "አዋጅ ቁጥር 1156/2011 (CfA Vector Store & Bedrock Nova Pro)";
+              citationText = wrData.citation || "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) (CfA Vector Store & Bedrock Nova Pro)";
               sourcesList = wrData.sources || [];
             }
           }
@@ -2035,7 +2076,7 @@
         }
       }
 
-      // 2. Try CFA AI Sandbox
+      // Step 3: Emergency Assistant C (constrained statutory summary prompt, no retrieval)
       if (!answerText) {
         try {
           const cfaRes = await fetch(`${API_BASE}/api/v1/cfa-chat`, {
@@ -2050,9 +2091,10 @@
 
           if (cfaRes.ok) {
             const cfaData = await cfaRes.json();
-            if (cfaData && cfaData.response) {
-              answerText = cfaData.response;
-              citationText = "አዋጅ ቁጥር 1156/2011 (CFA AI)";
+            const cfaReply = cfaData && (cfaData.content || cfaData.response || (cfaData.data && cfaData.data.choices && cfaData.data.choices[0] && cfaData.data.choices[0].message && cfaData.data.choices[0].message.content));
+            if (cfaReply) {
+              answerText = cfaReply;
+              citationText = "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) (Emergency Summary AI)";
             }
           }
         } catch (e) {
@@ -2060,7 +2102,7 @@
         }
       }
 
-      // 2. Fallback to Local RAG Legal QA
+      // Step 4: No-AI Law Lookup (wraps English statutory output in Amharic framing)
       if (!answerText) {
         try {
           const qaRes = await fetch(`${API_BASE}/api/v1/legal-qa`, {
@@ -2077,7 +2119,7 @@
             const qaData = await qaRes.json();
             answerText = qaData.answer;
             if (qaData.sources && qaData.sources.length > 0) {
-              citationText = qaData.sources.map(s => s.article).join(', ');
+              citationText = "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) — " + qaData.sources.map(s => s.article).join(', ');
             }
           }
         } catch (e) {
@@ -2085,9 +2127,12 @@
         }
       }
 
-      // Default safe answer if offline
+      // Step 5: Offline Fallback (isolated hotline constant + standardized Proclamation 1156/2019 citations)
       if (!answerText) {
-        answerText = "በአዋጅ ቁጥር 1156/2011 መሠረት መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት፣ በሳምንት 48 ሰዓት ነው። የቀን ትርፍ ሰዓት በ1.5 እጥፍ፣ የሌሊት በ1.75 እጥፍ፣ የዕረፍት ቀን በ2.0 እጥፍ እንዲሁም የሕዝብ በዓል በ2.5 እጥፍ ይሰላል። የወሊድ ፈቃድ 120 ቀናት ነው። ለተጨማሪ ማብራሪያ ነፃ መስመር 6922 መደወል ይችላሉ።";
+        const hotlineClause = OFFLINE_HOTLINE_NUMBER
+          ? ` ለተጨማሪ እርዳታ ነፃ መስመር ${OFFLINE_HOTLINE_NUMBER} ወይም የሠራተኛ ቁጥጥር ቢሮን/የሠራተኛ ማህበርን ያነጋግሩ።`
+          : ` ለተጨማሪ እርዳታ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ።`;
+        answerText = "በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) መሠረት መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት (በሳምንት 48 ሰዓት) ሲሆን ትርፍ ሰዓት በ1.5x–2.5x ይሰላል (አንቀጽ 61፣ 68)፤ የወሊድ ፈቃድ 120 ተከታታይ ቀናት ሙሉ ደመወዝ ነው (አንቀጽ 88፣ ILO C183)፣ ነፍሰ ጡር ሠራተኛ በሌሊትና በትርፍ ሰዓት አትሠራም (አንቀጽ 87)፣ እንዲሁም ከወሲባዊ ትንኮሳ የ90 ቀናት ካሳ ጥበቃ አለ (አንቀጽ 14(1)(f) እና 32(1)(b)፣ ILO C190)።" + hotlineClause + " ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።";
       }
 
       const sourcesPills = (sourcesList && sourcesList.length) ? `
@@ -2114,6 +2159,7 @@
         </div>
       `;
       chatContainer.scrollTop = chatContainer.scrollHeight;
+      recordConversationTurn(questionText, answerText);
 
       // Auto-play spoken reply safely (<1.0s synthesis)
       try {

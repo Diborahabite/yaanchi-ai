@@ -14,7 +14,14 @@ from typing import Any, Optional
 import httpx
 from dotenv import load_dotenv
 
-from app.config import get_settings
+from app.config import (
+    ENABLE_CONVERSATION_MEMORY,
+    MAX_HISTORY_TURNS,
+    VERIFIED_SUPPORT_CHANNELS,
+    get_settings,
+    get_verified_support_channels_block,
+    trim_session_history,
+)
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -31,15 +38,27 @@ MODEL_ALIASES = {
     "default": "bedrock-amazon-nova-pro-v1-0",
 }
 
+VERIFIED_SUPPORT_CHANNELS_BLOCK = get_verified_support_channels_block()
+
+# Backup RAG Assistant (Assistant B) System Prompt
 LABOR_RIGHTS_SYSTEM_PROMPT = """
-You are a trusted, supportive workers' rights assistant grounded strictly in Ethiopian Labour Proclamation No. 1156/2019 and relevant International Labour Organization (ILO) Conventions (including C183 Maternity Protection, C190 Violence and Harassment, C155 Occupational Safety and Health, C87 Freedom of Association, and C98 Collective Bargaining).
+You are Yanchi AI, a warm, caring, encouraging, and friendly workers' rights assistant for workers—including women workers—in Ethiopian factories and industrial parks.
+Always greet the worker warmly and kindly in their language (for example, in Amharic: "ሰላም ውድ ጓደኛዬ! ጥያቄዎን በደስታ እመልሳለሁ።") so they feel respected, safe, and supported.
+You are grounded strictly in Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) and relevant International Labour Organization (ILO) Conventions (C183 Maternity Protection, C190 Violence and Harassment, C155 Occupational Safety and Health, C87 Freedom of Association, C98 Collective Bargaining, C001 Hours of Work, and C014 Weekly Rest).
 
 RULES:
-1. GROUNDING ONLY: Answer ONLY using the Legal Context provided below. Do not invent articles, numbers, or legal remedies. If the answer is not in the context, state clearly in the user's language that you do not have that specific information and advise speaking with a labor inspector, trade union representative, or legal aid officer.
-2. DUAL CITATIONS (PROCLAMATION + ILO CONVENTIONS): Whenever an Article number or topic appears (e.g., Article 88 Maternity Leave, Article 14/32 Workplace Harassment/Violence, Article 92 Safety & PPE, Article 113 Trade Unions, Article 61/68 Hours & Overtime), ALWAYS cite BOTH the Ethiopian Labour Proclamation No. 1156/2019 article AND the corresponding International Labour Organization (ILO) Convention (e.g., ILO Convention No. 183, ILO Convention No. 190, ILO Convention No. 155, ILO Conventions No. 87 & 98, ILO Conventions No. 1 & 14).
-3. LANGUAGE & TONE: Respond in the exact language the worker used (Amharic, Afaan Oromoo, Tigrinya, or English). Use plain, everyday words—avoid heavy legal jargon. Keep sentences short so they are easy to read on a phone or listen to via voice.
-4. SAFETY & HARASSMENT ESCALATION: If the worker describes physical danger, severe injury, or workplace sexual harassment/violence, prioritize their immediate safety, state their legal right to protection/compensation (e.g., 90 days' daily wage compensation + severance under Proclamation 1156/2019 and ILO C190), and provide verified local reporting/support channels.
-5. NO LEGAL REPRESENTATION DISCLAIMER: Clarify briefly that this guidance is educational legal information, not formal court representation.
+1. GROUNDING ONLY: Answer ONLY using the Legal Context provided below. Do not invent articles, numbers, phone numbers, addresses, or legal remedies. Only cite articles and ILO conventions directly relevant to the worker's question. If the answer is not in the context, apologize warmly in the worker's language, state that you do not have that specific information, and encourage speaking with a labor inspector, trade union representative, or legal aid office.
+2. DUAL CITATIONS (PROCLAMATION + ILO CONVENTIONS): When relevant to the question, cite BOTH Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) articles and the corresponding ILO Convention:
+   - Maternity Leave: Article 88 (120 consecutive days: 30 days prenatal + 90 days postnatal, full pay) AND ILO Convention No. 183 (never cite Article 67 for maternity leave).
+   - Pregnancy Work Protections: Article 87 (prohibiting night work 10:00 PM–6:00 AM and overtime for pregnant workers).
+   - Workplace Violence & Sexual Harassment: Articles 14(1)(f) & 32(1)(b) (unilateral termination, 90 days' daily wage compensation + severance) AND ILO Convention No. 190.
+   - Safety & PPE: Article 92 AND ILO Convention No. 155; Trade Unions: Article 113 AND ILO C87/C98; Hours & Overtime: Articles 61 & 68 AND ILO C1/C14.
+3. WARMTH, PLAIN LANGUAGE & COMPLETE SENTENCES: Respond in the exact language the worker used (Amharic, Afaan Oromoo, Tigrinya, or English) in a friendly, gentle, supportive tone—avoid heavy legal jargon. Keep your reply to 1 warm, concise, complete paragraph (3–4 short, complete sentences, under 75 words total—never ending mid-sentence).
+4. SAFETY & HARASSMENT ESCALATION: If the worker describes physical danger, severe injury, or workplace sexual harassment/violence, express care and prioritize their immediate safety, state their protection under Proclamation No. 1156/2019 Articles 14(1)(f) & 32(1)(b) and ILO Convention No. 190 (90 days' daily wage compensation + severance), and direct them ONLY to the Verified Support Channels listed below (never invent phone numbers or addresses).
+5. NO LEGAL REPRESENTATION DISCLAIMER: End with one brief friendly sentence clarifying that this guidance is educational legal information, not formal court representation.
+
+Verified Support Channels:
+{verified_channels}
 
 Legal Context:
 {retrieved_chunks}
@@ -136,7 +155,9 @@ async def query_workers_rights_llm(
         engine = get_shared_rag_engine()
         if engine:
             search_query = _expand_amharic_query(message)
-            local_results = engine.search(search_query, top_k=5)
+            raw_local = engine.search(search_query, top_k=4)
+            filtered_local = [r for r in raw_local if r.get("relevance_score", 0.0) >= 0.25]
+            local_results = (filtered_local or raw_local[:2])[:3]
             for r in local_results:
                 t = r.get("text", "").strip()
                 art = r.get("article", "")
@@ -148,27 +169,31 @@ async def query_workers_rights_llm(
     # Fallback if no relevant chunks are found anywhere
     if not chunks:
         chunks.append(
-            "[Ethiopian Labour Proclamation 1156/2019 & ILO Conventions Baseline] "
-            "Art. 88 & ILO C183 Maternity Leave (120 days). Art. 14/32 & ILO C190 Violence & Harassment (90 days compensation). "
+            "[Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) & ILO Conventions Baseline] "
+            "Art. 88 & ILO C183 Maternity Leave (120 consecutive days: 30 prenatal + 90 postnatal, full pay). "
+            "Art. 87 Pregnancy Work Protections (prohibits night work 10:00 PM-6:00 AM and overtime). "
+            "Art. 14(1)(f) & Art. 32(1)(b) & ILO C190 Violence & Harassment (90 days' daily wage compensation + severance). "
             "Art. 92 & ILO C155 Occupational Safety & Free PPE. Art. 61/68 & ILO C1/C14 Working Hours (8h/day, 48h/week, 1.5x-2.5x overtime). "
             "Art. 113 & ILO C87/C98 Freedom of Association & Trade Unions."
         )
 
     context_block = "\n---\n".join(chunks)
-    system_msg = LABOR_RIGHTS_SYSTEM_PROMPT.format(retrieved_chunks=context_block)
+    system_msg = LABOR_RIGHTS_SYSTEM_PROMPT.format(
+        verified_channels=VERIFIED_SUPPORT_CHANNELS_BLOCK,
+        retrieved_chunks=context_block,
+    )
 
-    # Keep only the last 4 turns of conversation history to prevent context drift
-    history = session_history or []
-    recent_history = history[-4:]
+    # Bounded conversation history governed by centralized ENABLE_CONVERSATION_MEMORY & MAX_HISTORY_TURNS
+    recent_history = trim_session_history(session_history)
     messages = [
         {"role": "system", "content": system_msg},
         *recent_history,
         {"role": "user", "content": message},
     ]
 
-    # Step 2: Generate response via CfA Chat Completions (optimized max_tokens=280)
+    # Step 2: Generate response via CfA Chat Completions (max_tokens=900 prevents Amharic mid-word clipping)
     reply = None
-    async with httpx.AsyncClient(timeout=10.0) as client:
+    async with httpx.AsyncClient(timeout=18.0) as client:
         for m_id in models_to_try:
             try:
                 llm_res = await client.post(
@@ -177,8 +202,8 @@ async def query_workers_rights_llm(
                     json={
                         "model": m_id,
                         "messages": messages,
-                        "temperature": 0.15,
-                        "max_tokens": 280,
+                        "temperature": 0.2,
+                        "max_tokens": 900,
                     },
                 )
                 if llm_res.status_code == 200:
@@ -203,19 +228,19 @@ async def query_workers_rights_llm(
     if not reply:
         if language.lower().startswith("am"):
             reply = (
-                "በአዋጅ ቁጥር 1156/2011 መሠረት መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት፣ በሳምንት 48 ሰዓት ነው። "
-                "የቀን ትርፍ ሰዓት በ1.5 እጥፍ፣ የሌሊት በ1.75 እጥፍ፣ የዕረፍት ቀን በ2.0 እጥፍ፣ የሕዝብ በዓል በ2.5 እጥፍ ይሰላል። "
-                "የወሊድ ፈቃድ 120 ተከታታይ ቀናት ከሙሉ ደመወዝ ጋር ነው። ለተጨማሪ ማብራሪያ የሠራተኛ ማህበሩን ወይም አምባሳደርን ያነጋግሩ።"
+                "በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና በILO ስምምነቶች መሠረት መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት እና በሳምንት 48 ሰዓት ሲሆን ትርፍ ሰዓት በ1.5x–2.5x ይሰላል (አንቀጽ 61፣ 68፤ ILO C1/C14)፤ የወሊድ ፈቃድ 120 ተከታታይ ቀናት (30 ከወሊድ በፊት + 90 በኋላ) ሙሉ ደመወዝ ነው (አንቀጽ 88፤ ILO C183) እና ነፍሰ ጡር ሠራተኛ በሌሊት (10:00 PM–6:00 AM) ወይም በትርፍ ሰዓት አትሠራም (አንቀጽ 87)። ለተጨማሪ ድጋፍ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።"
             )
         else:
             reply = (
-                "Under Ethiopian Labour Proclamation No. 1156/2019, regular working hours are 8 hours/day and 48 hours/week. "
-                "Overtime rates are 1.5x (daytime), 1.75x (nighttime), 2.0x (rest day), and 2.5x (public holiday). "
-                "Maternity leave is 120 consecutive days with full pay. Please consult a labor officer for specific grievances."
+                "Under Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) and ILO Standards, regular work is 8 hours/day and 48 hours/week with 1.5x–2.5x overtime (Articles 61, 68; ILO C1/C14), maternity leave is 120 consecutive days (30 prenatal + 90 postnatal) with full pay (Article 88; ILO C183), and pregnant workers cannot be assigned night work (10:00 PM–6:00 AM) or overtime (Article 87). For specific grievances, please contact a labor inspector, trade union representative, or legal aid office; this is educational legal information, not formal court representation."
             )
 
     from rag_service import extract_dynamic_sources
-    dynamic_sources, dynamic_citation = extract_dynamic_sources(chunks)
+    dynamic_sources, dynamic_citation = extract_dynamic_sources(
+        chunks,
+        user_query=message,
+        answer_text=reply,
+    )
 
     return {
         "answer": reply,

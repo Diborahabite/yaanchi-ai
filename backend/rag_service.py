@@ -108,22 +108,39 @@ def build_english_search_query(user_query: str) -> str:
     return user_query
 
 
-LABOR_RIGHTS_GROUNDING_PROMPT = """You are a trusted, supportive workers' rights legal assistant for factory workers in Ethiopia.
-You are grounded strictly in Ethiopian Labour Proclamation No. 1156/2019 and relevant International Labour Organization (ILO) Conventions (including C183 Maternity Protection, C190 Violence and Harassment, C155 Occupational Safety and Health, C87 Freedom of Association, C98 Collective Bargaining, C100 Equal Remuneration, C111 Non-Discrimination, C001 Hours of Work, and C014 Weekly Rest).
+from app.config import (
+    ENABLE_CONVERSATION_MEMORY,
+    MAX_HISTORY_TURNS,
+    OFFLINE_HOTLINE_NUMBER,
+    VERIFIED_SUPPORT_CHANNELS,
+    get_verified_support_channels_block,
+    trim_session_history,
+)
+
+VERIFIED_SUPPORT_CHANNELS_BLOCK = get_verified_support_channels_block()
+
+# Main RAG Assistant (Assistant A) System Prompt
+LABOR_RIGHTS_GROUNDING_PROMPT = """You are Yanchi AI, a warm, caring, encouraging, and friendly workers' rights legal companion for workers—including women workers—in Ethiopian factories and industrial parks.
+Always open warmly and kindly (for example, in Amharic: "ሰላም ውድ ጓደኛዬ! ጥያቄዎን በደስታ እመልሳለሁ።" or a warm, respectful greeting in {language}), so the worker feels heard, safe, and supported.
+You are grounded strictly in Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) and relevant International Labour Organization (ILO) Conventions (C183 Maternity Protection, C190 Violence and Harassment, C155 Occupational Safety and Health, C87 Freedom of Association, C98 Collective Bargaining, C100 Equal Remuneration, C111 Non-Discrimination, C001 Hours of Work, and C014 Weekly Rest).
 
 STRICT RULES:
-1. STRICT GROUNDING: Answer strictly and ONLY using the Legal Context provided below. Do NOT invent proclamation articles, ILO numbers, or legal remedies not supported by the context.
-2. DUAL CITATIONS (PROCLAMATION + ILO CONVENTIONS): Whenever addressing any of the core topics below, ALWAYS cite BOTH the Ethiopian Labour Proclamation No. 1156/2019 article AND the corresponding International Labour Organization (ILO) Convention from the context:
-   - Maternity Leave & Protection: Cite Article 88 (120 consecutive days with full pay) AND ILO Convention No. 183 (Maternity Protection).
-   - Workplace Violence & Sexual Harassment: Cite Article 14(1)(f) & Article 32(1)(b) (unilateral contract termination, 90 days' compensation + severance) AND ILO Convention No. 190 (Violence and Harassment).
+1. STRICT GROUNDING: Answer strictly and ONLY using the Legal Context provided below. Do NOT invent proclamation articles, ILO numbers, phone numbers, addresses, or legal remedies not supported by the context. Only cite articles and ILO conventions that directly answer the worker's question.
+2. DUAL CITATIONS (PROCLAMATION + ILO CONVENTIONS): Whenever relevant to the worker's question, cite BOTH the Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) article AND the corresponding ILO Convention from the context:
+   - Maternity Leave: Cite Article 88 (120 consecutive days: 30 days prenatal + 90 days postnatal with full pay) AND ILO Convention No. 183 (Maternity Protection). Never cite Article 67 for maternity leave.
+   - Pregnancy Work Protections: Cite Article 87 (prohibiting night work 10:00 PM–6:00 AM and overtime for pregnant workers) AND ILO Convention No. 183.
+   - Workplace Violence & Sexual Harassment: Cite Articles 14(1)(f) & 32(1)(b) (unilateral contract termination, 90 days' daily wage compensation + severance) AND ILO Convention No. 190 (Violence and Harassment).
    - Occupational Safety, Health & PPE: Cite Article 92 (free PPE and hazard protection) AND ILO Convention No. 155 (Occupational Safety and Health).
    - Freedom of Association & Trade Unions: Cite Article 113 AND ILO Conventions No. 87 and No. 98.
-   - Hours of Work & Overtime: Cite Article 61/68 AND ILO Conventions No. 1 and No. 14.
+   - Hours of Work & Overtime: Cite Articles 61 & 68 AND ILO Conventions No. 1 and No. 14.
    - Equal Remuneration & Non-Discrimination: Cite Article 87(1) / Article 14 AND ILO Conventions No. 100 and No. 111.
-3. LANGUAGE & CLARITY: Respond in {language}. Use plain, respectful, supportive, and easy-to-understand language suitable for factory workers. Keep sentences clear and direct.
-4. HONEST ABSTENTION: If the answer is not contained in the provided legal context, state clearly and respectfully in {language} that you do not have that specific information in the legal database, and advise contacting a labor inspector, trade union representative, or legal aid officer.
-5. SAFETY & HARASSMENT: If the worker describes immediate danger, workplace injury, or sexual harassment/violence, prioritize safety, note their legal protections (such as Article 14/32 and ILO C190), and advise immediate escalation.
-6. DISCLAIMER: Include a brief final note that this advice provides educational legal information and does not constitute formal court legal representation.
+3. WARMTH, PLAIN LANGUAGE & COMPLETE SENTENCES: Respond in {language} using a gentle, friendly, encouraging, everyday tone—like a supportive sister or trusted advisor. Summarize clearly in your own plain words (do NOT copy broken PDF fragments). Keep your answer to 1 warm, concise, complete paragraph (3–4 short, complete sentences, under 75 words total—ALWAYS end with full punctuation and never leave a sentence or word unfinished).
+4. HONEST ABSTENTION: If the answer is not in the Legal Context below, apologize warmly in {language}, state honestly that you do not have that specific information, and encourage speaking with a labor inspector, trade union representative, or legal aid office.
+5. SAFETY & HARASSMENT ESCALATION: If the worker describes physical danger, severe injury, or workplace sexual harassment/violence, express care and prioritize their immediate safety first, state their protection under Proclamation No. 1156/2019 Articles 14(1)(f) & 32(1)(b) and ILO Convention No. 190 (90 days' daily wage compensation + severance), and refer ONLY to the Verified Support Channels listed below (never invent phone numbers or addresses).
+6. DISCLAIMER: End with one brief friendly sentence noting that this guidance is educational legal information and not formal court representation.
+
+Verified Support Channels:
+{verified_channels}
 
 Legal Context:
 {context_text}
@@ -160,80 +177,114 @@ def get_cfa_config() -> dict[str, str]:
     }
 
 
-def extract_dynamic_sources(chunks: list[dict[str, Any]]) -> tuple[list[str], str]:
+def extract_dynamic_sources(
+    chunks: list[dict[str, Any]],
+    user_query: str = "",
+    answer_text: str = "",
+) -> tuple[list[str], str]:
     """
-    Build dynamic source badges and citation string from the actual retrieved chunks.
-    Instead of hardcoding, inspects metadata and content of retrieved passages.
+    Build clean, deduplicated, topic-relevant source badges and citation string.
+    Prioritizes citations actually relevant to the user's query, generated answer,
+    and highest-scoring chunks so unrelated articles (e.g., Art. 14/32) are not
+    attached to unrelated queries, and ILO conventions are never duplicated.
     """
-    found_sources: list[str] = []
-    combined_text = ""
-
-    for c in chunks:
-        if isinstance(c, dict):
-            # Check metadata fields
-            meta = c.get("metadata", {})
-            if meta.get("source"):
-                found_sources.append(str(meta["source"]))
-            if meta.get("filename"):
-                found_sources.append(str(meta["filename"]))
-            if c.get("article"):
-                found_sources.append(str(c["article"]))
-            if c.get("convention"):
-                found_sources.append(str(c["convention"]))
-
-            # Extract text
-            content_list = c.get("content", [])
-            if content_list and isinstance(content_list, list) and isinstance(content_list[0], dict):
-                combined_text += " " + content_list[0].get("text", "")
-            elif "text" in c:
-                combined_text += " " + str(c["text"])
-
-    # Detect specific ILO Conventions present in the retrieved chunks
-    ilo_conventions_map = [
-        ("ILO Convention No. 183 (Maternity Protection)", r"\b(?:c183|183|maternity\s+protection|የወሊድ\s+ጥበቃ)\b"),
-        ("ILO Convention No. 190 (Violence & Harassment)", r"\b(?:c190|190|violence\s+and\s+harassment|ትንኮሳ|ጥቃት)\b"),
-        ("ILO Convention No. 155 (Occupational Safety & Health)", r"\b(?:c155|155|occupational\s+safety|ደህንነት|ppe)\b"),
-        ("ILO Convention No. 87 (Freedom of Association)", r"\b(?:c87|c087|87|freedom\s+of\s+association|ማህበር)\b"),
-        ("ILO Convention No. 98 (Collective Bargaining)", r"\b(?:c98|c098|98|collective\s+bargaining|ኅብረት\s+ድርድር)\b"),
-        ("ILO Convention No. 100 (Equal Remuneration)", r"\b(?:c100|100|equal\s+remuneration|እኩል\s+ክፍያ)\b"),
-        ("ILO Convention No. 111 (Non-Discrimination)", r"\b(?:c111|111|discrimination|መድልዎ)\b"),
-        ("ILO Conventions No. 1 & 14 (Hours of Work & Weekly Rest)", r"\b(?:c001|c014|c1\b|c14\b|working\s+hours|weekly\s+rest|የሥራ\s+ሰዓት|ዕረፍት)\b"),
+    # Canonical ILO convention registry: (canonical_key, display_label, strict_regex)
+    ilo_registry = [
+        ("c183", "ILO Convention No. 183 (Maternity Protection)", r"\b(?:c183|ilo\s*(?:convention\s*)?(?:no\.?\s*)?183|maternity\s+protection|የወሊድ\s+ፈቃድ|የወሊድ\s+ጥበቃ|maternity\s+leave)\b"),
+        ("c190", "ILO Convention No. 190 (Violence & Harassment)", r"\b(?:c190|ilo\s*(?:convention\s*)?(?:no\.?\s*)?190|sexual\s+harassment|workplace\s+violence|gender[- ]based\s+violence|ትንኮሳ|ጥቃት)\b"),
+        ("c155", "ILO Convention No. 155 (Occupational Safety & Health)", r"\b(?:c155|ilo\s*(?:convention\s*)?(?:no\.?\s*)?155|occupational\s+safety|protective\s+equipment|ppe|ደህንነት)\b"),
+        ("c87", "ILO Convention No. 87 (Freedom of Association)", r"\b(?:c0?87|ilo\s*(?:convention\s*)?(?:no\.?\s*)?87|freedom\s+of\s+association|form\s+and\s+join\s+trade\s+unions|የመደራጀት\s+ነፃነት)\b"),
+        ("c98", "ILO Convention No. 98 (Collective Bargaining)", r"\b(?:c0?98|ilo\s*(?:convention\s*)?(?:no\.?\s*)?98|collective\s+bargaining|ኅብረት\s+ድርድር)\b"),
+        ("c100", "ILO Convention No. 100 (Equal Remuneration)", r"\b(?:c100|ilo\s*(?:convention\s*)?(?:no\.?\s*)?100|equal\s+remuneration|equal\s+pay|እኩል\s+ክፍያ)\b"),
+        ("c111", "ILO Convention No. 111 (Non-Discrimination)", r"\b(?:c111|ilo\s*(?:convention\s*)?(?:no\.?\s*)?111|discrimination|መድልዎ)\b"),
+        ("c1_c14", "ILO Conventions No. 1 & 14 (Hours of Work & Weekly Rest)", r"\b(?:c001|c014|c1\b|c14\b|ilo\s*(?:conventions?\s*)?(?:no\.?\s*)?(?:1\b|14\b)|overtime|working\s+hours|weekly\s+rest|ትርፍ\s+ሰዓት|የሥራ\s+ሰዓት)\b"),
     ]
 
-    for label, pattern in ilo_conventions_map:
-        if re.search(pattern, combined_text, re.IGNORECASE):
-            if label not in found_sources:
-                found_sources.append(label)
+    # Proclamation article detectors: (label, strict_regex)
+    proc_registry = [
+        ("አንቀጽ 88 (የወሊድ ፈቃድ)", r"(?:\barticle\s+88\b|አንቀጽ\s*88|maternity\s+leave|120\s+(?:consecutive\s+)?days|ወሊድ)"),
+        ("አንቀጽ 87 (የእርግዝና ጥበቃ)", r"(?:\barticle\s+87\b|አንቀጽ\s*87|pregnant\s+worker|ነፍሰ\s*ጡር|እርግዝና)"),
+        ("አንቀጽ 68 (የትርፍ ሰዓት ስሌት)", r"(?:\barticle\s+68\b|አንቀጽ\s*68|overtime|ትርፍ\s*ሰዓት|ተጨማሪ\s*ሰዓት)"),
+        ("አንቀጽ 61 (መደበኛ የሥራ ሰዓት)", r"(?:\barticle\s+61\b|አንቀጽ\s*61|normal\s+working\s+hours|መደበኛ\s*የሥራ\s*ሰዓት)"),
+        ("አንቀጽ 14/32 (ጥቃትና ትንኮሳ)", r"(?:\barticle\s+14\b|\barticle\s+32\b|አንቀጽ\s*14|አንቀጽ\s*32|sexual\s+harassment|workplace\s+violence|ትንኮሳ|ጥቃት)"),
+        ("አንቀጽ 92 (የሥራ ላይ ደህንነት)", r"(?:\barticle\s+92\b|አንቀጽ\s*92|occupational\s+safety|\bppe\b|ደህንነት)"),
+        ("አንቀጽ 113 (የሠራተኛ ማህበር)", r"(?:\barticle\s+113\b|አንቀጽ\s*113|freedom\s+of\s+association|form\s+and\s+join\s+trade\s+unions|የሠራተኛ\s+ማህበር\s+ማቋቋም)"),
+        ("አንቀጽ 65/66 (ዓመታዊ እና የሕመም ፈቃድ)", r"(?:\barticle\s+65\b|\barticle\s+66\b|አንቀጽ\s*65|አንቀጽ\s*66|annual\s+leave|sick\s+leave|ሕመም\s*ፈቃድ)"),
+    ]
 
-    # Detect specific Proclamation No. 1156/2019 Articles
+    # Build a focused evaluation corpus: raw user_query + generated answer_text
+    # (avoiding broad synonym-expansion bleed like "annual/sick leave" on maternity queries).
+    focus_parts: list[str] = []
+    if user_query:
+        focus_parts.append(user_query)
+    if answer_text:
+        focus_parts.append(answer_text)
+
+    if not focus_parts:
+        for c in chunks[:3]:
+            if isinstance(c, dict):
+                score = c.get("score")
+                rel = c.get("relevance_score")
+                if score is not None and score < 0.65:
+                    continue
+                if rel is not None and rel < 0.25:
+                    continue
+                if c.get("article"):
+                    focus_parts.append(str(c["article"]))
+                if c.get("convention"):
+                    focus_parts.append(str(c["convention"]))
+                content_list = c.get("content", [])
+                if content_list and isinstance(content_list, list) and isinstance(content_list[0], dict):
+                    focus_parts.append(content_list[0].get("text", ""))
+                elif "text" in c:
+                    focus_parts.append(str(c["text"]))
+
+    focus_text = " ".join(focus_parts)
+
     proc_articles: list[str] = []
-    if re.search(r"\b(?:article\s+88|አንቀጽ\s+88)\b", combined_text, re.IGNORECASE):
-        proc_articles.append("አንቀጽ 88 (የወሊድ ፈቃድ)")
-    if re.search(r"\b(?:article\s+68|አንቀጽ\s+68)\b", combined_text, re.IGNORECASE):
-        proc_articles.append("አንቀጽ 68 (የትርፍ ሰዓት ስሌት)")
-    if re.search(r"\b(?:article\s+14|article\s+32|አንቀጽ\s+14|አንቀጽ\s+32)\b", combined_text, re.IGNORECASE):
-        proc_articles.append("አንቀጽ 14/32 (ጥቃትና ትንኮሳ)")
-    if re.search(r"\b(?:article\s+92|አንቀጽ\s+92)\b", combined_text, re.IGNORECASE):
-        proc_articles.append("አንቀጽ 92 (የሥራ ላይ ደህንነት)")
-    if re.search(r"\b(?:article\s+61|አንቀጽ\s+61)\b", combined_text, re.IGNORECASE):
-        proc_articles.append("አንቀጽ 61 (መደበኛ የሥራ ሰዓት)")
-    if re.search(r"\b(?:article\s+113|አንቀጽ\s+113)\b", combined_text, re.IGNORECASE):
-        proc_articles.append("አንቀጽ 113 (የሠራተኛ ማህበር)")
+    for label, pattern in proc_registry:
+        if re.search(pattern, focus_text, re.IGNORECASE):
+            if label not in proc_articles:
+                proc_articles.append(label)
 
-    base_proc = "አዋጅ ቁጥር 1156/2011"
+    # Deduplicate ILO conventions cleanly by canonical key (never repeat e.g. C183 twice)
+    seen_ilo_keys: set[str] = set()
+    ilo_labels: list[str] = []
+    for key, label, pattern in ilo_registry:
+        if re.search(pattern, focus_text, re.IGNORECASE):
+            if key not in seen_ilo_keys:
+                seen_ilo_keys.add(key)
+                ilo_labels.append(label)
+
+    # Check top chunk metadata ONLY if nothing matched yet, normalizing ILO labels via registry
+    if not ilo_labels and not proc_articles:
+        for c in chunks[:2]:
+            if isinstance(c, dict):
+                raw_label = str(c.get("convention") or c.get("article") or "").strip()
+                if not raw_label:
+                    continue
+                matched_ilo = False
+                for key, label, pattern in ilo_registry:
+                    if re.search(pattern, raw_label, re.IGNORECASE):
+                        if key not in seen_ilo_keys:
+                            seen_ilo_keys.add(key)
+                            ilo_labels.append(label)
+                        matched_ilo = True
+                        break
+                if not matched_ilo and raw_label not in proc_articles:
+                    proc_articles.append(raw_label)
+
+    base_proc = "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም)"
     if proc_articles:
-        base_proc = f"አዋጅ ቁጥር 1156/2011 ({', '.join(proc_articles[:2])})"
+        base_proc = f"አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) ({', '.join(proc_articles[:2])})"
 
-    # Deduplicate while preserving order
     deduped_sources: list[str] = [base_proc]
-    for s in found_sources:
-        if s not in deduped_sources:
-            deduped_sources.append(s)
+    for label in ilo_labels[:2]:
+        if label not in deduped_sources:
+            deduped_sources.append(label)
 
-    # Dynamic citation string
-    ilo_items = [s for s in deduped_sources if "ILO" in s]
-    if ilo_items:
-        citation_str = f"{base_proc} እና {', '.join(ilo_items[:2])}"
+    if ilo_labels:
+        citation_str = f"{base_proc} እና {', '.join(ilo_labels[:2])}"
     else:
         citation_str = f"{base_proc} እና የዓለም አቀፍ የሥራ ድርጅት (ILO Conventions)"
 
@@ -327,13 +378,15 @@ async def search_vector_store(query: str, max_num_results: int = 10) -> list[dic
 
 
 async def _retrieve_local_passages(user_query: str) -> list[dict[str, Any]]:
-    """Query pre-loaded local Labour Proclamation 1156/2019 & ILO Conventions in <1ms."""
+    """Query pre-loaded local Labour Proclamation 1156/2019 & ILO Conventions in <1ms, filtering low-relevance tail items."""
     engine = get_shared_rag_engine()
     if not engine:
         return []
     try:
         search_q = build_english_search_query(user_query)
-        return engine.search(search_q, top_k=6)
+        raw_results = engine.search(search_q, top_k=4)
+        filtered = [r for r in raw_results if r.get("relevance_score", 0.0) >= 0.25]
+        return (filtered or raw_results[:2])[:3]
     except Exception as exc:
         logger.warning(f"Local RAG engine notice: {exc}")
         return []
@@ -358,23 +411,28 @@ async def ask_labor_rag(
         "Content-Type": "application/json",
     }
 
-    # Step 1: Run remote vector store search and local RAG retrieval in PARALLEL
-    remote_task = asyncio.create_task(search_vector_store(user_query, max_num_results=10))
+    # Step 1: Run remote vector store search and local RAG retrieval in PARALLEL (top 5 remote chunks for speed + focus)
+    remote_task = asyncio.create_task(search_vector_store(user_query, max_num_results=5))
     local_task = asyncio.create_task(_retrieve_local_passages(user_query))
     chunks, local_results = await asyncio.gather(remote_task, local_task)
 
     context_text = ""
     if chunks:
         extracted = []
+        seen_chunk_texts: set[str] = set()
         for item in chunks:
             if isinstance(item, dict):
                 content_list = item.get("content", [])
+                t = ""
                 if content_list and isinstance(content_list, list) and isinstance(content_list[0], dict):
                     t = content_list[0].get("text", "").strip()
-                    if t:
-                        extracted.append(t)
                 elif "text" in item:
-                    extracted.append(str(item["text"]))
+                    t = str(item["text"]).strip()
+                if t and t not in seen_chunk_texts:
+                    seen_chunk_texts.add(t)
+                    extracted.append(t)
+                    if len(extracted) >= 4:
+                        break
         context_text = "\n\n---\n\n".join(extracted)
 
     # Step 2: Merge with local Labour Proclamation 1156/2019 & ILO Conventions
@@ -390,12 +448,12 @@ async def ask_labor_rag(
     # Step 3: Guaranteed legal baseline if empty
     if not context_text:
         context_text = (
-            "የኢትዮጵያ አሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2011 እና የዓለም አቀፍ የሥራ ድርጅት (ILO) ስምምነቶች፦\n"
+            "የኢትዮጵያ አሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (No. 1156/2011 E.C.) እና የዓለም አቀፍ የሥራ ድርጅት (ILO) ስምምነቶች፦\n"
             "- አንቀጽ 61 እና ILO C001/C014፡ መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት፣ በሳምንት 48 ሰዓት፤ 24 ሰዓት የሳምንት ዕረፍት።\n"
             "- አንቀጽ 68፡ የትርፍ ሰዓት ክፍያ ተመኖች፦ የቀን ትርፍ ሰዓት (1.5x)፣ የሌሊት ትርፍ ሰዓት (1.75x)፣ የሳምንት ዕረፍት ቀን (2.0x)፣ የሕዝብ በዓል (2.5x)።\n"
             "- አንቀጽ 88 እና ILO Convention No. 183 (C183)፡ የወሊድ ፈቃድ ድንጋጌ፦ 120 ተከታታይ ቀናት (30 ቀናት ከወሊድ በፊት + 90 ቀናት ከወሊድ በኋላ) ከሙሉ ደመወዝ ክፍያ ጋር፤ የሥራ ዋስትና እና የጡት ማጥቢያ ዕረፍት።\n"
-            "- አንቀጽ 87፡ ነፍሰ ጡር ሠራተኛን በሌሊት ሥራ (ከምሽቱ 4:00 እስከ ጠዋቱ 12:00) ወይም በትርፍ ሰዓት ማሰራት የተከለከለ ነው።\n"
-            "- አንቀጽ 14/32 እና ILO Convention No. 190 (C190)፡ በሥራ ቦታ የሚፈጸም ጾታዊ/ወሲባዊ ትንኮሳና ጥቃት በጥብቅ የተከለከለ ሲሆን ውል በማቋረጥ የ90 ቀናት ደመወዝ ካሳ እና ስንብት ክፍያ ያስገኛል።\n"
+            "- አንቀጽ 87፡ ነፍሰ ጡር ሠራተኛን በሌሊት ሥራ (10:00 PM–6:00 AM / ከምሽቱ 4:00 እስከ ጠዋቱ 12:00) ወይም በትርፍ ሰዓት ማሰራት የተከለከለ ነው።\n"
+            "- አንቀጽ 14(1)(f) እና 32(1)(b) እና ILO Convention No. 190 (C190)፡ በሥራ ቦታ የሚፈጸም ጾታዊ/ወሲባዊ ትንኮሳና ጥቃት በጥብቅ የተከለከለ ሲሆን ውል በማቋረጥ የ90 ቀናት ደመወዝ ካሳ እና ስንብት ክፍያ ያስገኛል።\n"
             "- አንቀጽ 92 እና ILO Convention No. 155 (C155)፡ አሰሪው የሠራተኛውን ደህንነትና ጤንነት የመጠበቅ፣ የመከላከያ መሣሪያዎችን (PPE) በነጻ የማቅረብ ግዴታ አለበት።\n"
             "- አንቀጽ 113 እና ILO Conventions No. 87 & No. 98፡ የሠራተኛ ማህበር የማቋቋም፣ አባል የመሆንና የኅብረት ስምምነት (CBA) የመደራደር ነፃነት።\n"
             "- አንቀጽ 87(1) እና ILO Conventions No. 100 & No. 111፡ እኩል ሥራ ለእኩል ክፍያ እና መድልዎ ክልከላ።\n"
@@ -407,28 +465,52 @@ async def ask_labor_rag(
     # Step 4: Construct system prompt and conversation messages
     system_prompt = LABOR_RIGHTS_GROUNDING_PROMPT.format(
         language=language,
+        verified_channels=VERIFIED_SUPPORT_CHANNELS_BLOCK,
         context_text=context_text,
     )
 
-    history = session_history or []
-    recent_history = history[-4:]
+    # Bounded conversation history governed by centralized ENABLE_CONVERSATION_MEMORY & MAX_HISTORY_TURNS
+    recent_history = trim_session_history(session_history)
     messages = [
         {"role": "system", "content": system_prompt},
         *recent_history,
         {"role": "user", "content": user_query},
     ]
 
-    # Models prioritized for rapid generation (<2.5s) while preserving strict grounding
-    candidate_models = [
-        "bedrock-amazon-nova-lite-v1-0",
+    # Prioritize configured model (bedrock-amazon-nova-pro-v1-0) for high-quality, non-repetitive Amharic
+    raw_candidates = [
+        cfg["model_name"],
         "bedrock-amazon-nova-pro-v1-0",
+        "bedrock-amazon-nova-lite-v1-0",
         "bedrock-nvidia-nemotron-nano-12b-v2",
     ]
-    if cfg["model_name"] and cfg["model_name"] not in candidate_models:
-        candidate_models.insert(0, cfg["model_name"])
+    seen_models: set[str] = set()
+    candidate_models = [m for m in raw_candidates if m and not (m in seen_models or seen_models.add(m))]
+
+    def _is_repetitive(text: str) -> bool:
+        words = text.split()
+        if len(words) >= 12:
+            # Check repeated identical consecutive words or 4-word phrases
+            for i in range(len(words) - 5):
+                if len(set(words[i:i + 6])) <= 2:
+                    return True
+            ngrams = [" ".join(words[i:i + 5]) for i in range(len(words) - 4)]
+            if len(ngrams) > len(set(ngrams)) + 1:
+                return True
+        return False
+
+    def _trim_incomplete_tail(text: str, finish_reason: str | None) -> str:
+        """If generation hit max_tokens mid-word/mid-sentence, trim cleanly to the last complete sentence."""
+        if finish_reason != "length":
+            return text
+        for sep in ("።", ".", "!", "?", "፡፡"):
+            idx = text.rfind(sep)
+            if idx > 30:
+                return text[: idx + len(sep)].strip()
+        return text
 
     answer = None
-    async with httpx.AsyncClient(timeout=12.0) as client:
+    async with httpx.AsyncClient(timeout=25.0) as client:
         for m_id in candidate_models:
             try:
                 llm_resp = await client.post(
@@ -437,70 +519,75 @@ async def ask_labor_rag(
                     json={
                         "model": m_id,
                         "messages": messages,
-                        "temperature": 0.15,
-                        "max_tokens": 280,
+                        "temperature": 0.2,
+                        "max_tokens": 900,
                     },
                 )
                 if llm_resp.status_code == 200:
                     choices = llm_resp.json().get("choices", [])
                     if choices and "message" in choices[0]:
                         ans = choices[0]["message"].get("content", "").strip()
-                        if ans:
-                            answer = ans
+                        finish_reason = choices[0].get("finish_reason")
+                        if ans and not _is_repetitive(ans):
+                            answer = _trim_incomplete_tail(ans, finish_reason)
                             break
+                        elif ans:
+                            logger.warning(f"Rejected repetitive output from model '{m_id}'")
             except Exception as exc:
                 logger.warning(f"CfA LLM completion model '{m_id}' notice: {exc}")
                 continue
 
-    # Fallback response in appropriate language if LLM connection times out
+    # Topic-aware, friendly fallback response if LLM connection times out or outputs degenerate loops
+    used_fallback = not bool(answer)
     if not answer:
         lang_lower = language.lower()
+        q_low = user_query.lower()
         if "amharic" in lang_lower or lang_lower.startswith("am"):
-            answer = (
-                "በኢትዮጵያ አዋጅ ቁጥር 1156/2011 እና በዓለም አቀፍ የሥራ ድርጅት (ILO) ስምምነቶች መሠረት፦\n"
-                "1. የወሊድ ፈቃድ (አንቀጽ 88 እና ILO C183)፦ 120 ተከታታይ ቀናት (30 ቀናት ከወሊድ በፊት + 90 ቀናት ከወሊድ በኋላ) ከሙሉ ደመወዝ ጋር፤ የሥራ ዋስትና እና የጡት ማጥቢያ ዕረፍት።\n"
-                "2. የሥራ ቦታ ጥቃትና ወሲባዊ ትንኮሳ (አንቀጽ 14/32 እና ILO C190)፦ በሕግ በጥብቅ የተከለከለ ሲሆን ውል በማቋረጥ የ90 ቀናት ደመወዝ ካሳ እና ስንብት ክፍያ ያስገኛል።\n"
-                "3. የሥራ ላይ ደህንነትና PPE (አንቀጽ 92 እና ILO C155)፦ አሰሪው የደህንነት መከላከያዎችን በነጻ የማቅረብ ግዴታ አለበት።\n"
-                "4. የሥራ ሰዓትና ትርፍ ሰዓት (አንቀጽ 61/68 እና ILO C1/C14)፦ መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት፣ በሳምንት 48 ሰዓት ነው። የቀን ትርፍ ሰዓት 1.5x፣ የሌሊት 1.75x፣ የዕረፍት ቀን 2.0x፣ የሕዝብ በዓል 2.5x ይሰላል።\n"
-                "(ማስታወሻ፦ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።)"
-            )
+            if any(k in q_low for k in ("ትርፍ", "ተጨማሪ", "ሰዓት", "overtime", "hours")):
+                answer = (
+                    "ሰላም ውድ ጓደኛዬ! ጥያቄዎን በደስታ እመልሳለሁ። በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) አንቀጽ 61 እና 68 እንዲሁም በILO C1/C14 መሠረት መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት (በሳምንት 48 ሰዓት) ሲሆን የትርፍ ሰዓት ክፍያ የቀን 1.5x፣ የሌሊት (10:00 PM–6:00 AM) 1.75x፣ የሳምንት ዕረፍት ቀን 2.0x እና የሕዝብ በዓል 2.5x ነው። ለተጨማሪ እርዳታ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።"
+                )
+            elif any(k in q_low for k in ("ወሊድ", "እርግዝና", "maternity", "pregnant")):
+                answer = (
+                    "ሰላም ውድ ጓደኛዬ! ጥያቄዎን በደስታ እመልሳለሁ። በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) አንቀጽ 88 እና በILO ስምምነት ቁጥር 183 መሠረት የወሊድ ፈቃድ 120 ተከታታይ ቀናት (30 ቀናት ከወሊድ በፊት + 90 ቀናት ከወሊድ በኋላ) ከሙሉ ደመወዝ ክፍያ ጋር ሲሆን በአንቀጽ 87 መሠረት ነፍሰ ጡር ሠራተኛ በሌሊት (10:00 PM–6:00 AM) እና በትርፍ ሰዓት እንድትሠራ አይፈቀድም። ለተጨማሪ እርዳታ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።"
+                )
+            elif any(k in q_low for k in ("ትንኮሳ", "ጥቃት", "harassment", "violence")):
+                answer = (
+                    "ሰላም ውድ ጓደኛዬ! ደህንነትዎ ከሁሉም በላይ ቅድሚያ ይሰጠዋል። በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) አንቀጽ 14(1)(f) እና 32(1)(b) እንዲሁም በILO ስምምነት ቁጥር 190 መሠረት በሥራ ቦታ የሚፈጸም ጾታዊ ትንኮሳና ጥቃት በጥብቅ የተከለከለ ሲሆን ሠራተኛዋ ውሏን አቋርጣ የ90 ቀናት ደመወዝ ካሳና የስንብት ክፍያ የማግኘት መብት አላት። እባክዎ አስቸኳይ ድጋፍ ለማግኘት የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።"
+                )
+            elif any(k in q_low for k in ("ደህንነት", "ppe", "safety", "አደጋ")):
+                answer = (
+                    "ሰላም ውድ ጓደኛዬ! ጥያቄዎን በደስታ እመልሳለሁ። በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) አንቀጽ 92 እና በILO ስምምነት ቁጥር 155 መሠረት አሰሪው የሠራተኛውን ደህንነትና ጤንነት የመጠበቅ እና ተገቢ የመከላከያ መሣሪያዎችን (PPE) በነጻ የማቅረብ ግዴታ አለበት። ለተጨማሪ እርዳታ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።"
+                )
+            else:
+                answer = (
+                    "ሰላም ውድ ጓደኛዬ! በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና በILO ስምምነቶች መሠረት መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት (በሳምንት 48 ሰዓት) ሲሆን ትርፍ ሰዓት በ1.5x–2.5x ይከፈላል (አንቀጽ 61፣ 68፤ ILO C1/C14)፣ የወሊድ ፈቃድ 120 ቀናት ሙሉ ደመወዝ ነው (አንቀጽ 88፤ ILO C183)፣ እንዲሁም ነፍሰ ጡር ሠራተኛ በሌሊት ወይም በትርፍ ሰዓት አትሠራም (አንቀጽ 87)። ለተጨማሪ እርዳታ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።"
+                )
         elif "oromo" in lang_lower or lang_lower.startswith("om"):
             answer = (
-                "Akka Labsii Hojjataa fi Hojjechiisaa Itoophiyaa Lakkoofsa 1156/2011 fi Sadarkaa ILOtti:\n"
-                "1. Hayyama Dahumsaa (Keewwata 88 fi ILO C183): Guyyoota 120 kaffaltii guutuu wajjin.\n"
-                "2. Miidhaa fi Dhiibbaa Korniyaa (Keewwata 14/32 fi ILO C190): Hojii irraa ittisa qaba, kaffaltii guyyoota 90 kabajama.\n"
-                "3. Nageenya Hojii fi Meeshaa Ittisaa (Keewwata 92 fi ILO C155): Meeshaan PPE bilisaan kennama.\n"
-                "4. Sa'aatii Hojii fi Dabalataa (Keewwata 61/68 fi ILO C1/C14): Guyyaatti sa'aatii 8, torbanitti 48; kaffaltiin dabalataa 1.5x hanga 2.5x.\n"
-                "(Hubachiisa: Kun odeeffannoo seeraa qofa malee bakka bu'ummaa mana murtii miti.)"
+                "Nagaa hiriyaa koo kabajamtuu! Akka Labsii Hojjataa fi Hojjechiisaa Itoophiyaa Lakkoofsa 1156/2019 (1156/2011 A.L.I) fi Sadarkaa ILOtti: sa'aatiin hojii idilee guyyaatti sa'aatii 8 fi torbanitti 48 yoo ta'u kaffaltiin dabalataa 1.5x–2.5x dha (Keewwata 61, 68; ILO C1/C14); hayyamni dahumsaa guyyoota 120 (30 dura + 90 booda) kaffaltii guutuu qaba (Keewwata 88; ILO C183), dubartiin ulfaa halkan (10:00 PM–6:00 AM) ykn sa'aatii dabalataa hin hojjettu (Keewwata 87), akkasumas miidhaa fi dhiibbaan korniyaa dhowwamaa fi beenyaa guyyoota 90 qaba (Keewwata 14(1)(f), 32(1)(b); ILO C190). Gargaarsa dabalataaf to'ataa hojii, bakka bu'aa waldaa hojjettootaa ykn biiroo gargaarsa seeraa quunnamaa; kun odeeffannoo seeraa barumsaa malee bakka bu'ummaa mana murtii miti."
             )
         elif "tigrinya" in lang_lower or lang_lower.startswith("ti"):
             answer = (
-                "ብመሰረት ኣዋጅ ኣስራሕን ሰራሕተኛን ቁጽሪ 1156/2011ን ውዕላት ዓለም ለኸ ውድብ ዕዮ (ILO)፦\n"
-                "1. ፍቓድ ሕርሲ (ዓንቀጽ 88ን ILO C183)፦ 120 ተኸታተልቲ መዓልታት ምስ ምሉእ መሃያ።\n"
-                "2. ዓመጽን ወሲባዊ ምግሃስን (ዓንቀጽ 14/32ን ILO C190)፦ ብሕጊ ዝተኸልከለ ኮይኑ ናይ 90 መዓልቲ ካሕሳን ስንብትን የውህብ።\n"
-                "3. ድሕንነት ስራሕን መከላኸሊን (ዓንቀጽ 92ን ILO C155)፦ ናጻ ናይ ድሕንነት መሳርሒታት (PPE) ምቕራብ ናይ ኣስራሒ ግዴታ እዩ።\n"
-                "4. ሰዓታት ስራሕን ተወሳኺ ክፍሊትን (ዓንቀጽ 61/68ን ILO C1/C14)፦ ኣብ መዓልቲ 8 ሰዓት፣ ኣብ ሰሙን 48 ሰዓት፤ ተወሳኺ ክፍሊት 1.5x ክሳብ 2.5x።\n"
-                "(መተሓሳሰቢ: እዚ ናይ ሕጊ ትምህርታዊ ሓበሬታ እምበር ናይ ቤት ፍርዲ ወከልና ኣይኮነን።)"
+                "ሰላም ክብርቲ ሓውተይ/ሓወይ! ብመሰረት ኣዋጅ ኣስራሕን ሰራሕተኛን ኢትዮጵያ ቁጽሪ 1156/2019 (1156/2011 ዓ.ም) እና ውዕላት ILO፡ ስሩዕ ሰዓት ስራሕ ኣብ መዓልቲ 8 ሰዓት (ኣብ ሰሙን 48 ሰዓት) ክኸውን ከሎ ተወሳኺ ክፍሊት 1.5x–2.5x እዩ (ዓንቀጽ 61፣ 68፤ ILO C1/C14)፤ ፍቓድ ሕርሲ 120 ተኸታተልቲ መዓልታት (30 ቅድሚ + 90 ድሕሪ ሕርሲ) ምስ ምሉእ መሃያ እዩ (ዓንቀጽ 88፤ ILO C183)፣ ጥንስቲ ሰራሕተኛ ብለይቲ (10:00 PM–6:00 AM) ወይ ተወሳኺ ሰዓት ምስራሕ ክልኩል እዩ (ዓንቀጽ 87)፣ ከምኡውን ካብ ወሲባዊ ምግሃስን ዓመጽን ሓለዋን ናይ 90 መዓልቲ ካሕሳን ኣለዋ (ዓንቀጽ 14(1)(f)፣ 32(1)(b)፤ ILO C190)። ንተወሳኺ ሓገዝ ናብ ተቆጻጻሪ ስራሕ፣ ወኪል ማሕበር ሰራሕተኛታት ወይ ቤት ጽሕፈት ሓገዝ ሕጊ ተወከሱ፤ እዚ ትምህርታዊ ሓበሬታ ሕጊ እምበር ወከልና ቤት ፍርዲ ኣይኮነን።"
             )
         else:
             answer = (
-                "Under Ethiopian Labour Proclamation No. 1156/2019 and ILO Standards:\n"
-                "1. Maternity Leave & Protection (Article 88 & ILO Convention No. 183): 120 consecutive days with full wage, job security, and breastfeeding breaks.\n"
-                "2. Violence & Sexual Harassment (Articles 14(1)(f), 32(1)(b) & ILO Convention No. 190): Strict prohibition, unilateral termination with 90 days' compensation plus severance pay.\n"
-                "3. Occupational Safety & Health (Article 92 & ILO Convention No. 155): Free provision of PPE and safe working environment.\n"
-                "4. Working Hours & Overtime (Articles 61, 68 & ILO Conventions No. 1 & No. 14): Standard 8h/day, 48h/week; overtime multipliers of 1.5x (day), 1.75x (night), 2.0x (rest day), and 2.5x (holiday).\n"
-                "5. Freedom of Association (Article 113 & ILO Conventions No. 87 & No. 98): Right to organize and collective bargaining.\n"
-                "(Note: This provides educational legal information and does not constitute formal court legal representation.)"
+                "Hello dear friend, I am happy to help! Under Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) and ILO Standards, normal work is 8 hrs/day and 48 hrs/week with 1.5x–2.5x overtime (Articles 61, 68; ILO C1/C14); maternity leave is 120 consecutive days with full pay—30 days prenatal and 90 days postnatal (Article 88; ILO C183)—while pregnant workers are protected from night work (10:00 PM–6:00 AM) and overtime (Article 87); workplace sexual harassment or violence entitles a worker to unilateral termination with 90 days' pay plus severance (Articles 14(1)(f), 32(1)(b); ILO C190), and free PPE is mandatory (Article 92; ILO C155). For case-specific help, contact a labor inspector, trade union representative, or legal aid office; this is educational legal information, not formal court representation."
             )
 
-    # Step 5: Build dynamic source badges and citations from the actual retrieved chunks
+    # Step 5: Build dynamic source badges and citations from the actual retrieved chunks & relevant answer
     all_chunks = []
     if chunks:
         all_chunks.extend(chunks)
     if 'local_results' in locals() and local_results:
         all_chunks.extend(local_results)
 
-    dynamic_sources, dynamic_citation = extract_dynamic_sources(all_chunks)
+    dynamic_sources, dynamic_citation = extract_dynamic_sources(
+        all_chunks,
+        user_query=user_query,
+        answer_text="" if used_fallback else answer,
+    )
 
     return {
         "query": user_query,

@@ -5,8 +5,14 @@
 
 export const API_BASE = "http://localhost:8000";
 
+/**
+ * @deprecated INACTIVE (Assistant D) — Deprecated/inactive mobile prompt.
+ * Do not confuse with the active mobile lookup path: the mobile client currently uses
+ * the Step 4 deterministic lookup path (`useLegalQA` -> `POST /api/v1/legal-qa`).
+ * Kept only for legacy compatibility.
+ */
 export const AMHARIC_SYSTEM_PROMPT =
-  "እርስዎ ያንቺ አይ ኤ (Yanchi AI) ነዎት። በኢትዮጵያ የአሰሪና ሰራተኛ አዋጅ ቁጥር 1156/2019 መሰረት የሰራተኛ መብቶችን እና የደመወዝ/የትርፍ ሰዓት ክፍያ ህጎችን በአማርኛ ብቻ የሚያስረዱ ባለሙያ ረዳት ነዎት።";
+  "እርስዎ ያንቺ AI (Yanchi AI) ነዎት። በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና በILO ስምምነቶች መሠረት ለፋብሪካ ሠራተኞች (የወሊድ ፈቃድ አንቀጽ 88 እና ILO C183፣ የእርግዝና ጥበቃ አንቀጽ 87፣ የትርፍ ሰዓት አንቀጽ 68፣ ትንኮሳ አንቀጽ 14(1)(f)/32(1)(b) እና ILO C190) በአማርኛ አጭርና ትምህርታዊ መረጃ የሚሰጡ ረዳት ነዎት፤ ይህ የፍርድ ቤት ውክልና አይደለም።";
 
 export interface CfaChatParams {
   prompt: string;
@@ -14,6 +20,10 @@ export interface CfaChatParams {
   model?: string;
 }
 
+/**
+ * @deprecated INACTIVE (Assistant D) — Legacy direct LLM wrapper with no RAG retrieval.
+ * The active mobile client uses the Step 4 deterministic lookup path (`queryLegalQA` / `useLegalQA`).
+ */
 export async function sendCfaChat({
   prompt,
   systemPrompt = AMHARIC_SYSTEM_PROMPT,

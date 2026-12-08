@@ -17,8 +17,17 @@ ILO_FILE = Path(__file__).parent.parent / "data" / "ilo_conventions.json"
 
 DISCLAIMER = (
     "This information is provided for educational purposes only and is based on "
-    "Ethiopian Labour Proclamation No. 1156/2019 and International Labour Organization (ILO) Conventions. "
+    "Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.) and International Labour Organization (ILO) Conventions. "
     "It does not constitute formal legal representation."
+)
+
+AMHARIC_NO_AI_HEADER = (
+    "ሰላም ውድ ጓደኛዬ! በአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) መሠረት የሕግ አንቀጽ መረጃ፦ "
+    "(የAI ረዳቱ ስላልተገኘ ተዛማጅ የሕግ አንቀጽ ከታች በእንግሊዝኛ ቀርቧል)"
+)
+AMHARIC_NO_AI_FOOTER = (
+    "አይዞዎት—ለተጨማሪ እርዳታ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ "
+    "ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።"
 )
 
 
@@ -175,43 +184,62 @@ class RAGEngine:
             for r in raw_results
         ]
 
-    def answer(self, question: str, top_k: int = 3) -> dict:
+    def answer(self, question: str, top_k: int = 3, language: str = "en") -> dict:
         """
-        Generate a structured answer for *question*.
+        Generate a structured statutory answer for *question* (Step 4 No-AI Law Lookup).
 
-        Returns
-        -------
-        dict with keys:
-            answer, sources, legal_references, disclaimer, session_purged
+        When *language* is Amharic or non-English, wraps the English statutory article
+        output with a pre-translated Amharic header and footer explaining that the
+        matching legal article is displayed in English below.
         """
-        sources = self.search(question, top_k=top_k)
+        search_query = question
+        try:
+            from rag_service import build_english_search_query
+            search_query = build_english_search_query(question)
+        except Exception:
+            pass
+
+        sources = self.search(search_query, top_k=top_k)
+        is_non_english = bool(language) and not language.lower().startswith("en")
 
         if not sources:
+            english_missing = (
+                "I could not find a specific article in the local statutory database matching your question. "
+                "Please speak with a labor inspector, trade union representative, or legal aid office."
+            )
+            if is_non_english:
+                answer_text = (
+                    f"{AMHARIC_NO_AI_HEADER}\n\n"
+                    f"ይቅርታ፣ ለጥያቄዎ ተዛማጅ የሆነ የሕግ አንቀጽ በቀጥታ አልተገኘም። ({english_missing})\n\n"
+                    f"{AMHARIC_NO_AI_FOOTER}"
+                )
+            else:
+                answer_text = english_missing
             return {
-                "answer": (
-                    "I could not find a specific article directly addressing your question. "
-                    "Please consult the full text of Ethiopian Labour Proclamation No. 1156/2019 "
-                    "or seek advice from a qualified labour lawyer."
-                ),
+                "answer": answer_text,
                 "sources": [],
-                "legal_references": ["Ethiopian Labour Proclamation No. 1156/2019"],
+                "legal_references": ["Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.)"],
                 "disclaimer": DISCLAIMER,
                 "session_purged": False,
             }
 
-        # Build a plain-text answer from the top source
+        # Build a concise plain-text answer from the top matching article(s)
         top = sources[0]
-        answer_text = (
-            f"Based on {top['article']} of Ethiopian Labour Proclamation No. 1156/2019: "
+        english_body = (
+            f"Based on {top['article']} of Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.): "
             f"{top['text']}"
         )
         if len(sources) > 1:
-            answer_text += (
-                f" Additionally, {sources[1]['article']} states: {sources[1]['text']}"
-            )
+            english_body += f" ({sources[1]['article']}: {sources[1]['text']})"
+
+        if is_non_english:
+            answer_text = f"{AMHARIC_NO_AI_HEADER}\n\n{english_body}\n\n{AMHARIC_NO_AI_FOOTER}"
+        else:
+            answer_text = english_body
 
         legal_references = [
-            f"Proclamation No. 1156/2019, {src['article']}" for src in sources
+            f"Ethiopian Labour Proclamation No. 1156/2019 (No. 1156/2011 E.C.), {src['article']}"
+            for src in sources
         ]
 
         return {
