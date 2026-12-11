@@ -129,13 +129,15 @@ All calculations follow **Ethiopian Labour Proclamation No. 1156/2019**:
 
 | Article | Topic | Rule |
 |---------|-------|------|
-| Art. 61 | Normal Hours | Max 8 hrs/day, 48 hrs/week |
-| Art. 68 | Standard Overtime | **1.5×** normal hourly rate |
-| Art. 69 | Rest-Day / Holiday | **2.0×** normal hourly rate |
-| Art. 70 | Overtime Limits | Max **2 hrs/day**, **10 hrs/week** |
+| Art. 61 | Normal Hours | Max 8 hrs/day, 48 hrs/week (208 hrs/month default assumption) |
+| Art. 68 | Overtime Multipliers | **1.5×** day, **1.75×** night, **2.0×** rest day, **2.5×** holiday |
+| Art. 69 | Weekly Rest | Continuous 24 hours rest per 7-day period |
+| Art. 67(2) | Overtime Limits | Max **4 hrs/day**, **12 hrs/week** |
+| Art. 77 | Annual Leave | 16 working days first year + 1 day per 2 years |
+| Art. 85–86 | Sick Leave | Up to 6 months after probation |
 | Art. 87 | Pregnancy Protection | No night work (10 PM–6 AM) or overtime |
 | Art. 88 | Maternity Leave | 120 consecutive days (30 prenatal + 90 postnatal, full pay) |
-| Art. 65 | Annual Leave | 1 day per month of service |
+| Art. 14(1)(h), 32(1)(b), 41(2) | Harassment & Remedy | Employer harassment prohibited; 90 days' wages + severance on resignation due to employer/manager harassment |
 
 ---
 

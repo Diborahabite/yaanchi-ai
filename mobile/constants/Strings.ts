@@ -11,7 +11,7 @@ export const Strings = {
   secureAccountDesc: 'Pseudonymous progress & certificates saved securely. / የሂደት ማስረጃዎችዎ ደህንነቱ በተጠበቀ ሁኔታ ይቀመጣሉ።',
   continueWithAccount: 'Continue with Account / በመለያ ይቀጥሉ →',
   ghostModeTitle: 'Ghost Mode / ያለ መለያ ሁኔታ',
-  ghostModeDesc: 'No account required. Minimum session data stored. / ምንም መለያ አያስፈልግም። ትንሽ የክፍለ ጊዜ ውሂብ ብቻ ይቀመጣል።',
+  ghostModeDesc: 'No account or database storage. Queries are processed transiently via AI/speech gateways and cleared on exit. / መለያ ወይም ቋሚ ዳታቤዝ የለም።',
   continueAnonymous: 'Continue Anonymously / በማንነት ሳይገለጽ ይቀጥሉ →',
 
   // Screen B - Main Hub
@@ -22,8 +22,8 @@ export const Strings = {
   rightsCardSub: 'Information preview / የመረጃ ቅድመ እይታ',
   communityCard: 'Community Support / የማህበረሰብ ድጋፍ',
   communityCardSub: 'Support preview / የድጋፍ ቅድመ እይታ',
-  voiceCard: 'Voice Assistant / የድምፅ ረዳት',
-  voiceCardSub: 'Simulated voice preview / የድምፅ ማሳያ',
+  voiceCard: 'Voice Assistant (Prototype) / የድምፅ ረዳት (ሙከራ)',
+  voiceCardSub: 'Simulated voice prototype / የድምፅ ሙከራ',
 
   // Screen C - Wage Calculator
   wageCalcTitle: 'Wage Calculator / ደመወዝ ሲሳይ',
@@ -43,14 +43,14 @@ export const Strings = {
   hourlyRate: 'Hourly Rate / ሰዓታዊ ተመን',
   legalReferences: 'Legal References / ሕጋዊ ማጣቀሻዎች',
 
-  // Screen D - Voice Assistant
-  voiceAssistantTitle: 'Voice Assistant / የድምፅ ረዳት',
-  voicePrompt: 'Speak your question in Amharic / ጥያቄዎን በአማርኛ ይናገሩ...',
+  // Screen D - Voice Assistant (Prototype)
+  voiceAssistantTitle: 'Voice Assistant (Prototype) / የድምፅ ረዳት (ሙከራ)',
+  voicePrompt: 'Tap to run prototype demo / የድምፅ ሙከራን ለመጀመር ይጫኑ...',
   voiceListening: 'Listening… / እያዳመጠ ነው…',
   voiceProcessing: 'Processing… / እየሰራ ነው…',
   transcriptLabel: 'Transcript / ትርጓሜ',
   responseLabel: 'Legal Response / ሕጋዊ ምላሽ',
-  ephemeralNotice: '🔒 Your audio is processed ephemerally and purged immediately. No audio data is stored. / ድምፅዎ ወዲያውኑ ይዘጋጃል እና ይሰረዛል። ምንም ድምፅ ውሂብ አይቀመጥም።',
+  ephemeralNotice: '🔒 Prototype Notice: No database storage on Yanchi AI. Live AI/voice queries pass through CfA, AWS Transcribe/S3, and Google speech services before deletion. / በዳታቤዝ አይቀመጥም።',
   playResponse: 'Play Response / ምላሽ አጫውት',
   pauseResponse: 'Pause / አቁም',
 };

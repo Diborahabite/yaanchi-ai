@@ -3,7 +3,9 @@ app/models/legal_models.py
 Pydantic v2 request/response models for the legal Q&A endpoint.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from app.config import normalize_language
 
 
 class LegalQARequest(BaseModel):
@@ -13,18 +15,22 @@ class LegalQARequest(BaseModel):
         ...,
         min_length=3,
         max_length=1000,
-        description="The question to answer using the labour-law knowledge base.",
+        description="The question to answer using the labour-law knowledge base (max 1,000 chars).",
         examples=["What are my rights regarding overtime pay?"],
     )
     language: str = Field(
         "en",
-        pattern="^(en|am)$",
-        description="Response language: 'en' (English) or 'am' (Amharic).",
+        description="Supported language: 'am', 'en', 'om', or 'ti'.",
     )
     ghost_mode: bool = Field(
         False,
         description="When True, any session data is purged immediately after the response.",
     )
+
+    @field_validator("language")
+    @classmethod
+    def validate_language(cls, value: str) -> str:
+        return normalize_language(value, strict=True)
 
 
 class LegalSource(BaseModel):
@@ -47,4 +53,9 @@ class LegalQAResponse(BaseModel):
     session_purged: bool = Field(
         ..., description="True if ghost-mode data was purged after this response."
     )
-
+    used_fallback: bool = Field(
+        False, description="True if deterministic/canned fallback response was served."
+    )
+    is_crisis_triage: bool = Field(
+        False, description="True if safeguarding crisis triage bypassed legal RAG."
+    )

@@ -1,11 +1,13 @@
 """
 app/api/routes/legal_qa.py
-REST endpoint for RAG-powered Ethiopian labour-law Q&A.
+REST endpoint for deterministic Ethiopian labour-law Q&A (Step 4 / No-AI Law Lookup).
+Protected by X-App-Key / X-Device-Token and rate limiting.
 """
 
-from fastapi import APIRouter, BackgroundTasks, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 
 from app.core.ephemeral_session import get_session_store
+from app.core.security import rate_limit_ai, require_app_auth
 from app.models.legal_models import LegalQARequest, LegalQAResponse, LegalSource
 
 router = APIRouter()
@@ -20,32 +22,23 @@ def _purge_ghost_session(session_id: str) -> None:
 @router.post(
     "/legal-qa",
     response_model=LegalQAResponse,
-    summary="Legal Question & Answer (RAG)",
+    summary="Legal Question & Answer (Deterministic Lookup)",
     description=(
         "Submit a question about Ethiopian labour law. "
-        "The engine retrieves the most relevant articles from "
-        "Proclamation No. 1156/2019 and synthesises a cited answer. "
-        "Enable ghost_mode to ensure no session data is retained."
+        "Runs pre-RAG crisis triage first, then retrieves official_law articles from "
+        "Proclamation No. 1156/2019."
     ),
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_app_auth), Depends(rate_limit_ai)],
 )
 async def legal_qa(
     request_body: LegalQARequest,
     background_tasks: BackgroundTasks,
     request: Request,
 ) -> LegalQAResponse:
-    """
-    Answer labour-law questions with citations from Proclamation No. 1156/2019.
-
-    - **question**: Your question (3–1000 characters)
-    - **language**: 'en' (English) or 'am' (Amharic)
-    - **ghost_mode**: Set True to purge all session data immediately
-    """
     rag_engine = request.app.state.rag_engine
-
     raw = rag_engine.answer(request_body.question, language=request_body.language)
 
-    # Build typed sources
     sources = [
         LegalSource(
             article=src["article"],
@@ -57,7 +50,6 @@ async def legal_qa(
 
     session_purged = request_body.ghost_mode
     if request_body.ghost_mode:
-        # Store momentarily then schedule immediate background purge
         import uuid
         session_id = str(uuid.uuid4())
         store = get_session_store()
@@ -70,5 +62,6 @@ async def legal_qa(
         legal_references=raw["legal_references"],
         disclaimer=raw["disclaimer"],
         session_purged=session_purged,
+        used_fallback=raw.get("used_fallback", True),
+        is_crisis_triage=raw.get("is_crisis_triage", False),
     )
-

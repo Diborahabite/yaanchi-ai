@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, Radius } from '../constants/Theme';
 import { Header } from '../components/Header';
 
+// TODO: Requires lawyer sign-off
 const RIGHTS_TOPICS = [
   {
     id: 'working-hours',
@@ -20,40 +21,40 @@ const RIGHTS_TOPICS = [
     id: 'overtime',
     icon: 'trending-up-outline' as const,
     title: 'Overtime Rights / ትርፍ ሰዓት መብቶች',
-    summary: 'Overtime work shall be paid at 1.5x normal rate. Rest-day and holiday work at 2.0x.',
-    article: 'Art. 68–69 — Proclamation No. 1156/2019',
+    summary: 'Daytime overtime 1.5x, night 1.75x, rest day 2.0x, public holiday 2.5x. Overtime is capped at 4 hrs/day and 12 hrs/week.',
+    article: 'Art. 67(2), 68 & 69 — Proclamation No. 1156/2019',
     color: '#800020',
   },
   {
     id: 'leave',
     icon: 'calendar-outline' as const,
     title: 'Annual Leave / ዓመታዊ ፈቃድ',
-    summary: 'Workers are entitled to paid annual leave based on years of service.',
-    article: 'Art. 78 — Proclamation No. 1156/2019',
+    summary: 'Workers are entitled to 16 working days of paid annual leave for the first year, plus 1 day per 2 additional years.',
+    article: 'Art. 77 — Proclamation No. 1156/2019',
     color: '#2E7D32',
   },
   {
-    id: 'termination',
+    id: 'harassment',
     icon: 'close-circle-outline' as const,
-    title: 'Termination Rights / የማቋረጥ መብቶች',
-    summary: 'Unlawful termination entitles workers to reinstatement or severance compensation.',
-    article: 'Art. 43–45 — Proclamation No. 1156/2019',
+    title: 'Workplace Harassment / የሥራ ቦታ ትንኮሳ',
+    summary: 'Employer sexual harassment is prohibited (Art. 14(1)(h)). Resigning specifically due to employer or manager harassment entitles a worker to 90 days\' wages + severance.',
+    article: 'Art. 14(1)(h), 32(1)(b) & 41(2) — Proclamation No. 1156/2019 (ILO C190)',
     color: '#E65100',
   },
   {
     id: 'maternity',
     icon: 'heart-outline' as const,
     title: 'Maternity Leave / የወሊድ ፈቃድ',
-    summary: 'Female workers are entitled to 90 days of paid maternity leave.',
-    article: 'Art. 88 — Proclamation No. 1156/2019',
+    summary: 'Pregnant workers are entitled to 120 consecutive days of fully paid maternity leave (30 days prenatal + 90 days postnatal) and no night work or overtime.',
+    article: 'Art. 87 & 88 — Proclamation No. 1156/2019 (ILO C183)',
     color: '#6A1B9A',
   },
   {
     id: 'safety',
     icon: 'shield-checkmark-outline' as const,
     title: 'Workplace Safety / የሥራ ቦታ ደህንነት',
-    summary: 'Employers must ensure a safe and healthy working environment for all workers.',
-    article: 'Art. 92 — Proclamation No. 1156/2019',
+    summary: 'Employers must provide free personal protective equipment (PPE) and ensure a safe and healthy working environment.',
+    article: 'Art. 92 — Proclamation No. 1156/2019 (ILO C155)',
     color: '#00695C',
   },
 ];

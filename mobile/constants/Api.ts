@@ -1,29 +1,31 @@
-import { Platform } from 'react-native';
-
 /**
- * API Configuration for Yanchi AI Backend
- *
- * - Web (browser): Uses http://localhost:8000
- * - Physical Phone via Expo Go: Uses your computer's Wi-Fi LAN IP (192.168.1.17)
- * - Android Emulator: Can use 10.0.2.2 or LAN IP
+ * API Configuration for the backend client.
+ * Reads EXPO_PUBLIC_API_URL and EXPO_PUBLIC_APP_KEY from environment variables
+ * instead of hardcoding LAN IPs or localhost.
  */
-export const LOCAL_DEV_IP = '192.168.1.17';
 
-export const getBaseUrl = (): string => {
-  if (Platform.OS === 'web') {
-    return 'http://localhost:8000/api/v1';
+const rawBase = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+export const API_ORIGIN = rawBase.endsWith('/api/v1') ? rawBase.slice(0, -7) : rawBase;
+export const API_BASE_URL = `${API_ORIGIN}/api/v1`;
+
+export function getApiHeaders(includeJson = true): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) {
+    headers['Content-Type'] = 'application/json';
   }
-  // Native mobile device (iOS / Android Expo Go)
-  return `http://${LOCAL_DEV_IP}:8000/api/v1`;
-};
-
-export const API_BASE_URL = getBaseUrl();
+  const appKey = process.env.EXPO_PUBLIC_APP_KEY || '';
+  if (appKey) {
+    headers['X-App-Key'] = appKey;
+  }
+  return headers;
+}
 
 export const Endpoints = {
   calculateWage: `${API_BASE_URL}/calculate-wage`,
   legalQA: `${API_BASE_URL}/legal-qa`,
-  cfaChat: `${API_BASE_URL}/cfa-chat`,
+  chat: `${API_BASE_URL}/chat`,
   transcribe: `${API_BASE_URL}/transcribe`,
   synthesize: `${API_BASE_URL}/synthesize`,
+  contacts: `${API_BASE_URL}/contacts`,
   health: `${API_BASE_URL}/health`,
 };

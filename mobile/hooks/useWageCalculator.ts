@@ -142,13 +142,17 @@ export function useWageCalculator() {
         gross_earnings: parseFloat(gross.toFixed(2)),
         formatted_text: formatted,
         legal_references: [
-          'Proclamation No. 1156/2019, Art. 61 — Normal working hours (208 hrs/month)',
+          'Proclamation No. 1156/2019, Art. 61 — Normal working hours (208 hrs/month is a customizable default assumption)',
           'Proclamation No. 1156/2019, Art. 68(1)(a) — Daytime overtime (1.5×)',
           'Proclamation No. 1156/2019, Art. 68(1)(b) — Nighttime overtime (1.75×)',
           'Proclamation No. 1156/2019, Art. 68(1)(c) — Rest-day overtime (2.0×)',
           'Proclamation No. 1156/2019, Art. 68(1)(d) — Public holiday overtime (2.5×)',
+          'Proclamation No. 1156/2019, Art. 67(2) — Maximum overtime limits (4 hrs/day, 12 hrs/week)',
         ],
-        warnings: [],
+        warnings: [
+          ...(daytime + nighttime > 4 ? ['Daily overtime exceeds 4 hrs/day under Art. 67(2).'] : []),
+          ...(daytime + nighttime + restDay + holiday > 12 ? ['Total overtime exceeds 12 hrs/week under Art. 67(2).'] : []),
+        ],
         disclaimer: 'Statutory calculation based on Ethiopian Labour Proclamation No. 1156/2019.',
         currency: 'ETB',
       });

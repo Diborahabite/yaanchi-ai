@@ -35,24 +35,24 @@ A bilingual (English / Amharic) mobile application providing legal guidance, wag
    - Input Standard Overtime Hours (1.5x, Art. 68)
    - Input Rest-Day or Holiday Hours (2.0x, Art. 69)
    - Action buttons: `Calculate Pay / ደመወዝ አስላ` & `Clear and Return / አጽዳ እና ተመለስ`
-   - Detailed pay breakdown, legal limit warnings (Art. 70), and proclamation citations
+   - Detailed pay breakdown, legal limit warnings (Art. 67(2): 4 hrs/day, 12 hrs/week), and proclamation citations
    - Built-in local calculation fallback if backend API is offline
 
-4. **Screen D: Voice Assistant (`/app/voice.tsx`)**
-   - Central animated microphone button (`Speak your question in Amharic / ጥያቄዎን በአማርኛ ይናገሩ...`)
+4. **Screen D: Voice Assistant Prototype (`/app/voice.tsx`)**
+   - Simulated voice prototype (`Voice Assistant (Prototype) / የድምፅ ረዳት (ሙከራ)`)
    - Quick sample questions in Amharic & keyboard typing toggle
    - Live transcript preview container
    - Interactive Audio player controls: Play, Pause, and 1.0x / 1.5x / 2.0x speed toggle
    - Proclamation No. 1156/2019 citation container with relevance scores
-   - Zero-trust ephemeral memory notice with instant purge verification
+   - Honest privacy notice explaining AI/speech gateway processing and no database persistence
 
 5. **Screen E: Community Support (`/app/community.tsx`)**
-   - Direct helpline calling (EWLA 6922, CETU, Ministry of Labour & Skills 8221, AAU Free Legal Clinic)
+   - Verified emergency line (991) and vetted institutional channels (MoLS, Trade Union, Legal Aid / EWLA offices) with unverified shortcodes excluded
    - Category filtering (Legal, Union, Emergency)
    - 3-step legal dispute grievance flowchart under Art. 32
 
 6. **Screen F: Worker Rights Guide (`/app/rights.tsx`)**
-   - Reference guide covering hours, overtime, leave, maternity, forced labour prohibition, equal pay, and workplace safety.
+   - Reference guide covering hours, overtime, annual leave (Art. 77), maternity (120 days, Art. 88), workplace harassment (Art. 14(1)(h), 32(1)(b), 41(2)), and workplace safety (Art. 92).
 
 ---
 
@@ -70,11 +70,11 @@ npm install
 ```
 
 ### 3. Backend Integration
-The mobile app communicates with the FastAPI backend defined in `constants/Api.ts`:
+The mobile app reads `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_APP_KEY` from environment variables in `constants/Api.ts`:
 ```typescript
-export const API_BASE_URL = 'http://localhost:8000/api/v1';
+const rawBase = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 ```
-- If testing on physical mobile devices via Expo Go, replace `localhost` with your computer's local Wi-Fi IP address (e.g. `http://192.168.1.50:8000/api/v1`).
+- When testing on a physical device via Expo Go, set `EXPO_PUBLIC_API_URL=http://<YOUR_LAN_IP>:8000/api/v1` in `mobile/.env` instead of editing source code.
 - The app includes automatic fallback logic: if the backend server is unreachable, the wage calculator computes pay locally using the exact same formulas.
 
 ### 4. Start the Application

@@ -1,42 +1,19 @@
 /**
  * mobile/services/apiClient.ts
- * Unified frontend API client module for Yanchi AI connecting to http://localhost:8000
+ * Unified frontend API client module reading EXPO_PUBLIC_API_URL and EXPO_PUBLIC_APP_KEY.
  */
 
-export const API_BASE = "http://localhost:8000";
+import { API_ORIGIN, getApiHeaders } from '../constants/Api';
 
+export const API_BASE = API_ORIGIN;
+
+// TODO: Requires lawyer sign-off
 /**
- * @deprecated INACTIVE (Assistant D) — Deprecated/inactive mobile prompt.
- * Do not confuse with the active mobile lookup path: the mobile client currently uses
- * the Step 4 deterministic lookup path (`useLegalQA` -> `POST /api/v1/legal-qa`).
- * Kept only for legacy compatibility.
+ * @deprecated INACTIVE (Assistant D) — Deprecated legacy prompt kept only for reference.
+ * Active chat and lookup flows rely on server-side grounded prompts only.
  */
 export const AMHARIC_SYSTEM_PROMPT =
-  "እርስዎ ያንቺ AI (Yanchi AI) ነዎት። በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና በILO ስምምነቶች መሠረት ለፋብሪካ ሠራተኞች (የወሊድ ፈቃድ አንቀጽ 88 እና ILO C183፣ የእርግዝና ጥበቃ አንቀጽ 87፣ የትርፍ ሰዓት አንቀጽ 68፣ ትንኮሳ አንቀጽ 14(1)(f)/32(1)(b) እና ILO C190) በአማርኛ አጭርና ትምህርታዊ መረጃ የሚሰጡ ረዳት ነዎት፤ ይህ የፍርድ ቤት ውክልና አይደለም።";
-
-export interface CfaChatParams {
-  prompt: string;
-  systemPrompt?: string;
-  model?: string;
-}
-
-/**
- * @deprecated INACTIVE (Assistant D) — Legacy direct LLM wrapper with no RAG retrieval.
- * The active mobile client uses the Step 4 deterministic lookup path (`queryLegalQA` / `useLegalQA`).
- */
-export async function sendCfaChat({
-  prompt,
-  systemPrompt = AMHARIC_SYSTEM_PROMPT,
-  model = "bedrock-nvidia-nemotron-nano-12b-v2",
-}: CfaChatParams) {
-  const res = await fetch(`${API_BASE}/api/v1/cfa-chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt, system_prompt: systemPrompt, model }),
-  });
-  if (!res.ok) throw new Error(`Chat failed: ${res.status}`);
-  return res.json();
-}
+  "እርስዎ ያንቺ AI (Yanchi AI) ነዎት። በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና በILO ስምምነቶች መሠረት ለፋብሪካ ሠራተኞች (የወሊድ ፈቃድ አንቀጽ 88 እና ILO C183፣ የእርግዝና ጥበቃ አንቀጽ 87፣ የትርፍ ሰዓት አንቀጽ 67(2) እና 68፣ በአሰሪ የሚፈጸም ትንኮሳ አንቀጽ 14(1)(h) እና በአሰሪ/ኃላፊ ትንኮሳ ምክንያት ውል ማቋረጥ አንቀጽ 32(1)(b)/41(2) እና ILO C190) በአማርኛ አጭርና ትምህርታዊ መረጃ የሚሰጡ ረዳት ነዎት፤ ይህ የፍርድ ቤት ውክልና አይደለም።";
 
 export async function queryLegalQA({
   question,
@@ -44,14 +21,14 @@ export async function queryLegalQA({
   ghostMode = true,
 }: {
   question: string;
-  language?: "am" | "en";
+  language?: "am" | "en" | "om" | "ti";
   ghostMode?: boolean;
 }) {
   const res = await fetch(`${API_BASE}/api/v1/legal-qa`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getApiHeaders(true),
     body: JSON.stringify({
-      question,
+      question: question.slice(0, 1000),
       language,
       ghost_mode: ghostMode,
     }),
@@ -94,6 +71,7 @@ export async function transcribeAudio(audioFileOrBlob: any) {
 
   const res = await fetch(`${API_BASE}/api/v1/transcribe`, {
     method: "POST",
+    headers: getApiHeaders(false),
     body: formData,
   });
   if (!res.ok) throw new Error(`Transcription failed: ${res.status}`);
@@ -109,8 +87,8 @@ export async function synthesizeSpeech({
 }): Promise<Blob> {
   const res = await fetch(`${API_BASE}/api/v2/synthesize`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, language }),
+    headers: getApiHeaders(true),
+    body: JSON.stringify({ text: text.slice(0, 1000), language }),
   });
   if (!res.ok) throw new Error(`Speech synthesis failed: ${res.status}`);
   return res.blob();
@@ -127,6 +105,7 @@ export async function sendVoiceChatWithAmazonTranscribeAndAI(
 
   const res = await fetch(`${API_BASE}/api/v1/voice-chat`, {
     method: "POST",
+    headers: getApiHeaders(false),
     body: formData,
   });
   if (!res.ok) throw new Error(`Voice chat failed: ${res.status}`);
@@ -135,18 +114,18 @@ export async function sendVoiceChatWithAmazonTranscribeAndAI(
 
 export async function askWorkersRights({
   message,
-  language = "Amharic",
+  language = "am",
   sessionHistory = [],
 }: {
   message: string;
-  language?: string;
-  sessionHistory?: Array<{ role: string; content: string }>;
+  language?: "am" | "en" | "om" | "ti";
+  sessionHistory?: Array<{ role: "user"; content: string }>;
 }) {
-  const res = await fetch(`${API_BASE}/api/v1/workers-rights/ask`, {
+  const res = await fetch(`${API_BASE}/api/v1/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getApiHeaders(true),
     body: JSON.stringify({
-      message,
+      query: message.slice(0, 1000),
       language,
       session_history: sessionHistory,
     }),
@@ -159,10 +138,12 @@ export async function calculateOvertimeDirect({
   monthlySalary,
   hours,
   rateType = "day",
+  monthlyHoursDivisor = 208,
 }: {
   monthlySalary: number;
   hours: number;
   rateType?: "day" | "night" | "rest_day" | "holiday";
+  monthlyHoursDivisor?: number;
 }) {
   const res = await fetch(`${API_BASE}/api/v1/workers-rights/calculate-overtime`, {
     method: "POST",
@@ -171,10 +152,9 @@ export async function calculateOvertimeDirect({
       monthly_salary: monthlySalary,
       hours,
       rate_type: rateType,
+      monthly_hours_divisor: monthlyHoursDivisor,
     }),
   });
   if (!res.ok) throw new Error(`Overtime calculation failed: ${res.status}`);
   return res.json();
 }
-
-

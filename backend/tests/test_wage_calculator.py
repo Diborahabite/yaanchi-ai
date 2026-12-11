@@ -35,10 +35,18 @@ def test_default_hourly_rate_with_208_hours(calc: WageCalculator) -> None:
 
 
 def test_custom_monthly_hours_divisor(calc: WageCalculator) -> None:
-    """If specified, uses the custom monthly hours divisor."""
+    """Workers can override the 208-hour default assumption with a custom divisor."""
     # 10,000 ETB / 200 hrs = 50.00 ETB/hr
     result = calc.calculate(basic_monthly_pay=10000.0, monthly_hours_divisor=200.0)
     assert result["hourly_rate"] == 50.0
+    assert result["breakdown"]["base_hourly_rate"]["is_default_assumption"] is False
+
+
+def test_default_monthly_hours_divisor_labeled(calc: WageCalculator) -> None:
+    """208 hours/month is explicitly labeled as a default assumption."""
+    result = calc.calculate(basic_monthly_pay=10400.0)
+    assert result["breakdown"]["base_hourly_rate"]["is_default_assumption"] is True
+    assert "Default assumption" in result["breakdown"]["base_hourly_rate"]["assumption_note"]
 
 
 def test_daytime_overtime_1_5x(calc: WageCalculator) -> None:
@@ -160,8 +168,21 @@ def test_raises_on_negative_hours(calc: WageCalculator) -> None:
         calc.calculate(basic_monthly_pay=5000.0, daytime_overtime_hours=-1.0)
 
 
-def test_statutory_overtime_warnings(calc: WageCalculator) -> None:
-    """Art. 70 warning when daily overtime exceeds 2 hours."""
-    result = calc.calculate(basic_monthly_pay=6000.0, daytime_overtime_hours=3.5)
-    assert len(result["warnings"]) >= 1
-    assert "Art. 70" in result["warnings"][0]
+def test_statutory_overtime_warnings_art_67_2(calc: WageCalculator) -> None:
+    """Art. 67(2) allows up to 4 hrs/day and 12 hrs/week; warns when exceeded."""
+    within_daily = calc.calculate(basic_monthly_pay=6000.0, daytime_overtime_hours=4.0)
+    assert within_daily["warnings"] == []
+
+    over_daily = calc.calculate(basic_monthly_pay=6000.0, daytime_overtime_hours=5.0)
+    assert len(over_daily["warnings"]) >= 1
+    assert "Art. 67(2)" in over_daily["warnings"][0]
+    assert "Art. 70" not in over_daily["warnings"][0]
+
+    over_weekly = calc.calculate(
+        basic_monthly_pay=6000.0,
+        daytime_overtime_hours=4.0,
+        nighttime_overtime_hours=0.0,
+        rest_day_overtime_hours=4.0,
+        public_holiday_overtime_hours=5.0,
+    )
+    assert any("12 hours/week" in w and "Art. 67(2)" in w for w in over_weekly["warnings"])

@@ -20,6 +20,8 @@ interface SupportResource {
   amharicName: string;
   category: 'legal' | 'emergency' | 'union' | 'advocacy';
   phone?: string;
+  verified: boolean;
+  lastVerifiedDate: string;
   location: string;
   description: string;
   amharicDesc: string;
@@ -27,54 +29,49 @@ interface SupportResource {
 
 const RESOURCES: SupportResource[] = [
   {
-    id: 'ewla',
-    name: 'Ethiopian Women Lawyers Association (EWLA)',
-    amharicName: 'የኢትዮጵያ ሴት ጠበቆች ማህበር',
-    category: 'legal',
-    phone: '6922',
-    location: 'Addis Ababa & Regional Offices',
-    description: 'Free legal aid, counsel, and representation for women and domestic workers.',
-    amharicDesc: 'ነፃ የሕግ ድጋፍ፣ የምክር እና የጥብቅና አገልግሎት ለሴቶች እና ለቤት ሠራተኞች።',
+    id: 'police-emergency',
+    name: 'Ethiopian Police Emergency Line',
+    amharicName: 'የፖሊስ አስቸኳይ ስልክ መስመር',
+    category: 'emergency',
+    phone: '991',
+    verified: true,
+    lastVerifiedDate: '2026-12-08',
+    location: 'Nationwide',
+    description: 'Immediate emergency response for abuse, unlawful confinement, or physical danger.',
+    amharicDesc: 'ጥቃት፣ ያለፈቃድ መታገት ወይም አፋጣኝ አደጋ ሲያጋጥም የድንገተኛ ምላሽ።',
   },
   {
-    id: 'cetu',
-    name: 'Confederation of Ethiopian Trade Unions (CETU)',
-    amharicName: 'የኢትዮጵያ ሠራተኛ ማኅበራት ኮንፌዴሬሽን',
+    id: 'mols',
+    name: 'Ministry of Labour and Skills (MoLS) / Labor Inspectorate',
+    amharicName: 'የሥራና ክህሎት ሚኒስቴር / የሠራተኛ ቁጥጥር ቢሮ',
+    category: 'advocacy',
+    verified: true,
+    lastVerifiedDate: '2026-12-08',
+    location: 'Addis Ababa & Regional Bureaus',
+    description: 'Government labour inspection authority under Proclamation No. 1156/2019.',
+    amharicDesc: 'በአዋጅ ቁጥር 1156/2019 መሠረት የመንግሥት የሥራ ቁጥጥር እና የቅሬታ መቀበያ ቢሮ።',
+  },
+  {
+    id: 'union',
+    name: 'Factory Trade Union Representative / Workers\' Committee',
+    amharicName: 'የፋብሪካው የሠራተኛ ማህበር ተወካይ / የሠራተኞች ኮሚቴ',
     category: 'union',
-    phone: '+251 11 551 5444',
-    location: 'Meskel Square, Addis Ababa',
+    verified: true,
+    lastVerifiedDate: '2026-12-08',
+    location: 'On-site / Industrial Park Union Desk',
     description: 'Labour dispute assistance, workplace rights defense, and collective bargaining guidance.',
     amharicDesc: 'የሥራ ክርክር ድጋፍ፣ የሥራ ቦታ መብቶች ጥበቃ እና የህብረት ድርድር መመሪያ።',
   },
   {
-    id: 'mols',
-    name: 'Ministry of Labour and Skills (MOLS)',
-    amharicName: 'የሥራና ክህሎት ሚኒስቴር',
-    category: 'advocacy',
-    phone: '8221',
-    location: 'Kazanchis, Addis Ababa',
-    description: 'Government labour inspection authority under Proclamation No. 1156/2019.',
-    amharicDesc: 'በአዋጅ ቁጥር 1156/2019 መሠረት የመንግሥት የሥራ ቁጥጥር እና የቅሬታ መቀበያ።',
-  },
-  {
-    id: 'aau-clinic',
-    name: 'AAU Free Legal Aid Clinic',
-    amharicName: 'የአዲስ አበባ ዩኒቨርሲቲ ነፃ የሕግ ክሊኒክ',
+    id: 'ewla-office',
+    name: 'Local Legal Aid Center / Ethiopian Women Lawyers Association (EWLA)',
+    amharicName: 'የአካባቢ የሕግ ድጋፍ ቢሮ / የኢትዮጵያ ሴት ጠበቆች ማህበር (EWLA)',
     category: 'legal',
-    phone: '+251 11 123 9700',
-    location: 'Sidist Kilo, Addis Ababa',
-    description: 'Pro bono assistance with unpaid wages, unlawful termination, and severance pay claims.',
-    amharicDesc: 'ላልተከፈለ ደሞዝ፣ ያለ አግባብ ከሥራ መባረር እና የስንብት ክፍያ የነፃ የሕግ ድጋፍ።',
-  },
-  {
-    id: 'police-emergency',
-    name: 'Federal Police Emergency Line',
-    amharicName: 'የፌዴራል ፖሊስ አስቸኳይ ስልክ',
-    category: 'emergency',
-    phone: '991',
-    location: 'Nationwide',
-    description: 'Immediate emergency response for abuse, unlawful confinement, or violence.',
-    amharicDesc: 'ጥቃት፣ ያለፈቃድ ማሰር ወይም ሁከት ሲያጋጥም አፋጣኝ የድንገተኛ ምላሽ።',
+    verified: true,
+    lastVerifiedDate: '2026-12-08',
+    location: 'Addis Ababa & Regional Offices',
+    description: 'Free legal aid and counsel for women workers (confirm active local phone locally; unverified shortcodes excluded).',
+    amharicDesc: 'ነፃ የሕግ ድጋፍ እና ምክር አገልግሎት (አክቲቭ ስልክ ቁጥር በአካባቢዎ ያረጋግጡ)።',
   },
 ];
 
@@ -127,17 +124,18 @@ export default function CommunitySupportScreen() {
           </View>
         </View>
 
-        {/* Safety Hotline Callout */}
+        {/* Emergency Police Callout (Verified) */}
         <TouchableOpacity
           style={styles.hotlineAlert}
-          onPress={() => handleCall('6922', 'EWLA Legal Aid')}
+          onPress={() => handleCall('991', 'Ethiopian Police Emergency')}
+          accessibilityLabel="Call Police Emergency 991"
           activeOpacity={0.85}
         >
           <View style={styles.hotlineLeft}>
             <Ionicons name="call" size={22} color={Colors.text} />
             <View>
-              <Text style={styles.hotlineTitle}>Toll-Free Legal Helpline: 6922</Text>
-              <Text style={styles.hotlineSub}>የነፃ የሕግ ድጋፍ የስልክ መስመር (EWLA)</Text>
+              <Text style={styles.hotlineTitle}>Emergency Police Line: 991</Text>
+              <Text style={styles.hotlineSub}>አስቸኳይ የአካል አደጋ የፖሊስ መስመር (991)</Text>
             </View>
           </View>
           <View style={styles.callPill}>

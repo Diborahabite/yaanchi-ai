@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculator</title>
   <style>
     * {
@@ -138,31 +138,31 @@
     <!-- Keypad matching screenshot exactly -->
     <div class="keypad">
       <!-- Row 1: C, ÷, ×, - -->
-      <button class="btn btn-grey" onclick="press('C')">C</button>
-      <button class="btn btn-grey" onclick="press('÷')">÷</button>
-      <button class="btn btn-grey" onclick="press('×')">×</button>
-      <button class="btn btn-grey" onclick="press('-')">-</button>
+      <button class="btn btn-grey" aria-label="Clear" onclick="press('C')">C</button>
+      <button class="btn btn-grey" aria-label="Divide" onclick="press('÷')">÷</button>
+      <button class="btn btn-grey" aria-label="Multiply" onclick="press('×')">×</button>
+      <button class="btn btn-grey" aria-label="Subtract" onclick="press('-')">-</button>
 
       <!-- Row 2: 7, 8, 9, + -->
-      <button class="btn btn-white" onclick="press('7')">7</button>
-      <button class="btn btn-white" onclick="press('8')">8</button>
-      <button class="btn btn-white" onclick="press('9')">9</button>
-      <button class="btn btn-grey" onclick="press('+')">+</button>
+      <button class="btn btn-white" aria-label="7" onclick="press('7')">7</button>
+      <button class="btn btn-white" aria-label="8" onclick="press('8')">8</button>
+      <button class="btn btn-white" aria-label="9" onclick="press('9')">9</button>
+      <button class="btn btn-grey" aria-label="Add" onclick="press('+')">+</button>
 
       <!-- Row 3: 4, 5, 6, = -->
-      <button class="btn btn-white" onclick="press('4')">4</button>
-      <button class="btn btn-white" onclick="press('5')">5</button>
-      <button class="btn btn-white" onclick="press('6')">6</button>
-      <button class="btn btn-dark" onclick="press('=')">=</button>
+      <button class="btn btn-white" aria-label="4" onclick="press('4')">4</button>
+      <button class="btn btn-white" aria-label="5" onclick="press('5')">5</button>
+      <button class="btn btn-white" aria-label="6" onclick="press('6')">6</button>
+      <button class="btn btn-dark" aria-label="Equals" onclick="press('=')">=</button>
 
       <!-- Row 4: 1, 2, 3, . -->
-      <button class="btn btn-white" onclick="press('1')">1</button>
-      <button class="btn btn-white" onclick="press('2')">2</button>
-      <button class="btn btn-white" onclick="press('3')">3</button>
-      <button class="btn btn-white" onclick="press('.')">.</button>
+      <button class="btn btn-white" aria-label="1" onclick="press('1')">1</button>
+      <button class="btn btn-white" aria-label="2" onclick="press('2')">2</button>
+      <button class="btn btn-white" aria-label="3" onclick="press('3')">3</button>
+      <button class="btn btn-white" aria-label="Decimal point" onclick="press('.')">.</button>
 
       <!-- Row 5: 0 (wide) -->
-      <button class="btn btn-white btn-zero" onclick="press('0')">0</button>
+      <button class="btn btn-white btn-zero" aria-label="0" onclick="press('0')">0</button>
     </div>
   </div>
 
@@ -178,8 +178,9 @@
       inputHistory += val;
       if (inputHistory.length > 12) inputHistory = inputHistory.slice(-12);
 
-      // Secret unlock codes: 1156= or 2019=
-      if (inputHistory.endsWith('1156=') || inputHistory.endsWith('2019=')) {
+      // Configured unlock code injected at runtime by server config
+      const unlockCode = (window.__YANCHI_CALC_BOOT__ && window.__YANCHI_CALC_BOOT__.unlockCode) || '';
+      if (unlockCode && inputHistory.endsWith(unlockCode)) {
         returnToYanchi();
         return;
       }

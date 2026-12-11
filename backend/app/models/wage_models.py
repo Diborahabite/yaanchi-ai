@@ -21,7 +21,10 @@ class WageCalculationRequest(BaseModel):
     monthly_hours_divisor: float = Field(
         208.0,
         gt=0,
-        description="Monthly standard hours divisor (default: 208 hrs, 48 hrs/week per Art. 61).",
+        description=(
+            "Monthly hours divisor (explicit default assumption: 208 hrs = 48 hrs/week × 52/12; "
+            "workers may override this value if their contract differs)."
+        ),
         examples=[208.0],
     )
     daytime_overtime_hours: float = Field(
@@ -79,6 +82,11 @@ class CategoryBreakdownItem(BaseModel):
 class BaseHourlyRateItem(BaseModel):
     basic_monthly_pay: float
     monthly_hours: float
+    is_default_assumption: bool = True
+    assumption_note: str = (
+        "Default assumption: 208 hrs/month (48 hrs/week × 52/12). "
+        "Override monthly_hours_divisor if your contract specifies different hours."
+    )
     hourly_rate: float
     formula: str
 

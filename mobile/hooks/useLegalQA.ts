@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { Endpoints } from '../constants/Api';
+import { Endpoints, getApiHeaders } from '../constants/Api';
 
 interface LegalSource {
   article: string;
@@ -14,6 +14,8 @@ interface LegalQAResult {
   legal_references: string[];
   disclaimer: string;
   session_purged: boolean;
+  used_fallback?: boolean;
+  is_crisis_triage?: boolean;
 }
 
 export function useLegalQA() {
@@ -25,11 +27,15 @@ export function useLegalQA() {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.post(Endpoints.legalQA, {
-        question,
-        language,
-        ghost_mode: ghostMode,
-      }, { timeout: 15000 });
+      const response = await axios.post(
+        Endpoints.legalQA,
+        {
+          question: question.slice(0, 1000),
+          language,
+          ghost_mode: ghostMode,
+        },
+        { timeout: 15000, headers: getApiHeaders(true) }
+      );
       setResult(response.data);
     } catch (err: any) {
       setError('Could not connect to the legal database. Please try again.');

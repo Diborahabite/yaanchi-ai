@@ -32,7 +32,8 @@ Open `backend\.env` and fill in your credentials:
 CFA_BASE_URL=https://gateway.sandbox.codeforafrica.org
 CFA_API_KEY=your_cfa_api_key_here
 CFA_VECTOR_STORE_ID=AFZQIRV5FQ
-CFA_MODEL_NAME=bedrock-amazon-nova-pro-v1-0
+CFA_MODEL_NAME=bedrock-google-gemma-3-27b-it
+APP_API_KEY=your_app_api_key_here
 ```
 *(Optional: add `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `S3_BUCKET_NAME` if testing Amazon Transcribe directly. Never commit `.env` files to Git.)*
 

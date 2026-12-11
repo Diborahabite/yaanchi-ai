@@ -4,13 +4,13 @@ Statutory Wage and Overtime Pay Calculation Engine
 under Ethiopian Labour Proclamation No. 1156/2019.
 
 Rules & Constants:
-- Standard Monthly Hours Divisor: 208 hours (48 hrs/week per Art. 61)
-- Hourly Base Rate = Basic Monthly Pay / Monthly Standard Hours (Default: 208)
+- Default Assumption Monthly Hours Divisor: 208 hours (48 hrs/week × 52/12, customizable by worker)
+- Hourly Base Rate = Basic Monthly Pay / Monthly Standard Hours (Default assumption: 208)
 - Daytime Overtime Multiplier (6:00 AM – 10:00 PM): 1.5× (Art. 68(1)(a))
 - Nighttime Overtime Multiplier (10:00 PM – 6:00 AM): 1.75× (Art. 68(1)(b))
 - Weekly Rest Day Multiplier: 2.0× (Art. 68(1)(c))
 - Public Holiday Multiplier: 2.5× (Art. 68(1)(d))
-- Maximum Overtime: 2 hrs/day, 10 hrs/week (Art. 70)
+- Maximum Overtime: 4 hrs/day, 12 hrs/week (Art. 67(2))
 """
 
 from typing import Any
@@ -18,9 +18,14 @@ from typing import Any
 # ---------------------------------------------------------------------------
 # Ethiopian Labour Proclamation No. 1156/2019 Constants
 # ---------------------------------------------------------------------------
-DEFAULT_MONTHLY_HOURS: float = 208.0    # 48 hrs/week * (52 weeks / 12 months) = 208 hrs/month (Art. 61)
+# TODO: Requires lawyer sign-off
+DEFAULT_MONTHLY_HOURS: float = 208.0    # Explicit default assumption: 48 hrs/week * (52 weeks / 12 months) = 208 hrs/month
+MONTHLY_HOURS_ASSUMPTION_NOTE: str = (
+    "Default assumption: 208 hrs/month (48 hrs/week × 52/12). "
+    "Workers may override this divisor if their contract specifies different monthly hours."
+)
 STANDARD_HOURS_PER_DAY: int = 8         # Normal working hours per day (Art. 61)
-STANDARD_DAYS_PER_MONTH: int = 26       # Ethiopian standard working days per month
+STANDARD_DAYS_PER_MONTH: int = 26       # Explicit default assumption: 26 working days/month
 
 DAYTIME_OVERTIME_MULTIPLIER: float = 1.5        # 6:00 AM – 10:00 PM (Art. 68(1)(a))
 NIGHTTIME_OVERTIME_MULTIPLIER: float = 1.75     # 10:00 PM – 6:00 AM (Art. 68(1)(b))
@@ -30,16 +35,17 @@ PUBLIC_HOLIDAY_MULTIPLIER: float = 2.5          # Public Holiday (Art. 68(1)(d))
 # Legacy alias for backward compatibility
 OVERTIME_MULTIPLIER: float = DAYTIME_OVERTIME_MULTIPLIER
 
-MAX_OVERTIME_HOURS_PER_DAY: int = 2     # Art. 70
-MAX_OVERTIME_HOURS_PER_WEEK: int = 10   # Art. 70
+# TODO: Requires lawyer sign-off
+MAX_OVERTIME_HOURS_PER_DAY: int = 4     # Art. 67(2)
+MAX_OVERTIME_HOURS_PER_WEEK: int = 12   # Art. 67(2)
 
 LEGAL_REFERENCES: list[str] = [
-    "Proclamation No. 1156/2019, Art. 61 — Normal working hours (8 hrs/day, 48 hrs/week, 208 hrs/month)",
+    "Proclamation No. 1156/2019, Art. 61 — Normal working hours (8 hrs/day, 48 hrs/week; 208 hrs/month is a default assumption)",
     "Proclamation No. 1156/2019, Art. 68(1)(a) — Daytime overtime rate (1.5×, 6:00 AM – 10:00 PM)",
     "Proclamation No. 1156/2019, Art. 68(1)(b) — Nighttime overtime rate (1.75×, 10:00 PM – 6:00 AM)",
     "Proclamation No. 1156/2019, Art. 68(1)(c) — Weekly rest-day overtime rate (2.0×)",
     "Proclamation No. 1156/2019, Art. 68(1)(d) — Public holiday overtime rate (2.5×)",
-    "Proclamation No. 1156/2019, Art. 70 — Maximum overtime limits (2 hrs/day, 10 hrs/week)",
+    "Proclamation No. 1156/2019, Art. 67(2) — Maximum overtime limits (4 hrs/day, 12 hrs/week)",
 ]
 
 DISCLAIMER: str = (
@@ -168,20 +174,34 @@ class WageCalculator:
             f"* Gross Earnings (Basic + Overtime): {gross_earnings:.2f} ETB"
         )
 
-        # Warnings for Art. 70 daily overtime limit (max 2 hrs/day)
+        # Warnings for Art. 67(2) overtime limits (max 4 hrs/day, 12 hrs/week)
+        # TODO: Requires lawyer sign-off
         warnings: list[str] = []
         total_daily_ot = daytime_overtime_hours + nighttime_overtime_hours
         if total_daily_ot > MAX_OVERTIME_HOURS_PER_DAY:
             warnings.append(
-                f"Daily overtime ({total_daily_ot:.1f} hrs) exceeds statutory maximum of "
-                f"{MAX_OVERTIME_HOURS_PER_DAY} hours/day (Art. 70). "
-                "Written employee consent and Labour Inspection approval are required."
+                f"Overtime ({total_daily_ot:.1f} hrs) exceeds the daily statutory maximum of "
+                f"{MAX_OVERTIME_HOURS_PER_DAY} hours/day under Art. 67(2) (and weekly cap of "
+                f"{MAX_OVERTIME_HOURS_PER_WEEK} hours/week)."
             )
         if rest_day_overtime_hours > MAX_OVERTIME_HOURS_PER_DAY:
             warnings.append(
-                f"Rest-day hours ({rest_day_overtime_hours:.1f} hrs) exceed standard maximum of "
-                f"{MAX_OVERTIME_HOURS_PER_DAY} hours/day (Art. 70)."
+                f"Rest-day hours ({rest_day_overtime_hours:.1f} hrs) exceed the daily limit of "
+                f"{MAX_OVERTIME_HOURS_PER_DAY} hours/day under Art. 67(2)."
             )
+        total_all_ot = (
+            daytime_overtime_hours
+            + nighttime_overtime_hours
+            + rest_day_overtime_hours
+            + public_holiday_overtime_hours
+        )
+        if total_all_ot > MAX_OVERTIME_HOURS_PER_WEEK:
+            warnings.append(
+                f"Total overtime ({total_all_ot:.1f} hrs) exceeds the weekly statutory maximum of "
+                f"{MAX_OVERTIME_HOURS_PER_WEEK} hours/week under Art. 67(2)."
+            )
+
+        is_default_divisor = abs(monthly_hours_divisor - DEFAULT_MONTHLY_HOURS) < 1e-6
 
         return {
             # 1. Calculation Breakdown by Category (MANDATORY FIRST)
@@ -189,6 +209,8 @@ class WageCalculator:
                 "base_hourly_rate": {
                     "basic_monthly_pay": round(basic_monthly_pay, 2),
                     "monthly_hours": round(monthly_hours_divisor, 2),
+                    "is_default_assumption": is_default_divisor,
+                    "assumption_note": MONTHLY_HOURS_ASSUMPTION_NOTE,
                     "hourly_rate": round(hourly_rate, 2),
                     "formula": rate_formula,
                 },

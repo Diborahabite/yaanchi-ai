@@ -1,71 +1,83 @@
 {
   "title": "Ethiopian Federal Labour Proclamation No. 1156/2019 and ILO Standards",
+  "legal_review_note": "// TODO: Requires lawyer sign-off",
   "articles": [
     {
       "id": "art_61",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
       "article": "Article 61",
       "title": "Normal Working Hours (ILO C1 & C14)",
       "amharic_title": "መደበኛ የሥራ ሰዓት",
       "text": "The normal working hours of an employee shall not exceed eight (8) hours per day or forty-eight (48) hours per week, in alignment with ILO Convention No. 1 and Convention No. 14."
     },
     {
-      "id": "art_62",
-      "article": "Article 62",
-      "title": "Rest Periods",
-      "amharic_title": "የዕረፍት ጊዜያት",
-      "text": "Every employee shall be entitled to a continuous rest period of not less than eight (8) hours between two consecutive working days."
-    },
-    {
-      "id": "art_63",
-      "article": "Article 63",
-      "title": "Weekly Rest (ILO C14)",
-      "amharic_title": "የሳምንት ዕረፍት",
-      "text": "Every employee shall be entitled to a continuous rest period of not less than twenty-four (24) hours in every seven-day period, normally on Sunday."
-    },
-    {
-      "id": "art_64",
-      "article": "Article 64",
-      "title": "Public Holidays",
-      "amharic_title": "የሕዝብ በዓላት",
-      "text": "Employees shall be entitled to public holidays as declared by law without deduction of pay."
-    },
-    {
-      "id": "art_65",
-      "article": "Article 65",
-      "title": "Annual Leave",
-      "amharic_title": "ዓመታዊ የዕረፍት ፈቃድ",
-      "text": "Every employee shall be entitled to uninterrupted annual leave with full pay at the rate of 16 working days for the first year of service, plus one additional day for every two additional years of service."
-    },
-    {
-      "id": "art_66",
-      "article": "Article 66",
-      "title": "Sick Leave",
-      "amharic_title": "የሕመም ፈቃድ",
-      "text": "An employee who has completed probation and is unable to work due to sickness is entitled to sick leave up to six months: 1st month 100% wage, 2nd & 3rd months 50% wage, 4th to 6th months unpaid."
+      "id": "art_67_2",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
+      "article": "Article 67(2)",
+      "title": "Maximum Overtime Limits",
+      "amharic_title": "የትርፍ ሰዓት ገደብ",
+      "text": "// TODO: Requires lawyer sign-off — Under Article 67(2) of Ethiopian Labour Proclamation No. 1156/2019, overtime work shall not exceed four (4) hours in a day or twelve (12) hours in a week."
     },
     {
       "id": "art_68",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
       "article": "Article 68",
       "title": "Overtime Pay Rate",
       "amharic_title": "የትርፍ ሰዓት ክፍያ ተመኖች",
-      "text": "Overtime pay multipliers on standard hourly wage: Daytime (6am-10pm) 1.5x; Nighttime (10pm-6am) 1.75x; Weekly rest day 2.0x; Public holiday 2.5x. Standard monthly divisor is 208 hours."
+      "text": "Overtime pay multipliers on standard hourly wage: Daytime (6am-10pm) 1.5x (Art. 68(1)(a)); Nighttime (10pm-6am) 1.75x (Art. 68(1)(b)); Weekly rest day 2.0x (Art. 68(1)(c)); Public holiday 2.5x (Art. 68(1)(d)). Standard default assumption for monthly divisor is 208 hours (customizable if contract differs)."
     },
     {
-      "id": "art_70",
-      "article": "Article 70",
-      "title": "Maximum Overtime Limits",
-      "amharic_title": "የትርፍ ሰዓት ገደብ",
-      "text": "Overtime work shall not exceed four (4) hours in a day or twelve (12) hours in a week."
+      "id": "art_69",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
+      "article": "Article 69",
+      "title": "Weekly Rest (ILO C14)",
+      "amharic_title": "የሳምንት ዕረፍት",
+      "text": "// TODO: Requires lawyer sign-off — Under Article 69, every employee shall be entitled to a continuous weekly rest period of not less than twenty-four (24) non-interrupted hours in the course of each period of seven days, normally on Sunday."
+    },
+    {
+      "id": "art_73_75",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
+      "article": "Articles 73–75",
+      "title": "Public Holidays",
+      "amharic_title": "የሕዝብ በዓላት",
+      "text": "// TODO: Requires lawyer sign-off — Under Articles 73–75, employees shall be entitled to public holidays observed under the relevant law with full pay and without reduction of regular wages."
+    },
+    {
+      "id": "art_77",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
+      "article": "Article 77",
+      "title": "Annual Leave",
+      "amharic_title": "ዓመታዊ የዕረፍት ፈቃድ",
+      "text": "// TODO: Requires lawyer sign-off — Under Article 77, every employee shall be entitled to uninterrupted annual leave with full pay at the rate of sixteen (16) working days for the first year of service, plus one additional working day for every two additional years of service."
+    },
+    {
+      "id": "art_85_86",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
+      "article": "Articles 85–86",
+      "title": "Sick Leave",
+      "amharic_title": "የሕመም ፈቃድ",
+      "text": "// TODO: Requires lawyer sign-off — Under Articles 85 and 86, an employee who has completed probation and is incapable of work owing to sickness other than employment injury is entitled to sick leave up to six months: 1st month with 100% wage, 2nd and 3rd months with 50% wage, and 4th to 6th months without wage."
     },
     {
       "id": "art_87",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
       "article": "Article 87",
       "title": "Special Protection for Women & Pregnant Workers (ILO C111 & C183)",
       "amharic_title": "ለሴትና ለነፍሰ ጡር ሠራተኞች የሚደረግ ልዩ ጥበቃ",
-      "text": "Women shall not be discriminated against in employment or remuneration on grounds of sex. Assigning pregnant workers to night work (10:00 PM to 6:00 AM) or overtime work is strictly prohibited."
+      "text": "Women shall not be discriminated against in employment or remuneration on grounds of sex (Art. 87(1)). Assigning pregnant workers to night work (10:00 PM to 6:00 AM) or overtime work is strictly prohibited."
     },
     {
       "id": "art_88",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
       "article": "Article 88",
       "title": "Maternity Leave (ILO C183 Maternity Protection)",
       "amharic_title": "የወሊድ ፈቃድ (120 ተከታታይ ቀናት)",
@@ -73,20 +85,26 @@
     },
     {
       "id": "art_14",
-      "article": "Article 14",
-      "title": "Prohibited Acts - Harassment & Violence (ILO C190)",
-      "amharic_title": "የተከለከሉ ድርጊቶች - ወሲባዊ ትንኮሳና ጥቃት",
-      "text": "Under Article 14(1)(f), it is strictly unlawful for an employer or co-worker to commit sexual harassment, sexual violence, or gender discrimination in the workplace, reflecting ILO Convention No. 190."
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
+      "article": "Article 14(1)(h)",
+      "title": "Prohibited Acts - Workplace Harassment (ILO C190)",
+      "amharic_title": "የተከለከሉ ድርጊቶች - የሥራ ቦታ ትንኮሳና ጥቃት",
+      "text": "// TODO: Requires lawyer sign-off — Under Article 14(1)(h) of Ethiopian Labour Proclamation No. 1156/2019, it is strictly unlawful for an employer to commit sexual harassment or sexual violence at the workplace (while Article 14(1)(f) prohibits discrimination), reflecting ILO Convention No. 190."
     },
     {
       "id": "art_32",
-      "article": "Article 32",
-      "title": "Termination for Harassment - Special Compensation (ILO C190)",
-      "amharic_title": "በወሲባዊ ትንኮሳ ምክንያት ውል ማቋረጥና የ90 ቀናት ካሳ",
-      "text": "An employee subjected to sexual harassment or violence has the right to terminate her contract without notice (Article 32(1)(b)) and receives severance pay plus special compensation equal to ninety (90) days' daily wages (Article 39)."
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
+      "article": "Articles 32(1)(b) & 41(2)",
+      "title": "Termination for Employer/Manager Harassment - Special Compensation (ILO C190)",
+      "amharic_title": "በአሰሪ ወይም በኃላፊ ትንኮሳ ምክንያት ውል ማቋረጥና የ90 ቀናት ካሳ",
+      "text": "// TODO: Requires lawyer sign-off — Under Articles 32(1)(b) and 41(2) of Ethiopian Labour Proclamation No. 1156/2019, an employee who resigns/terminates her contract without notice specifically because the employer or a managerial employee committed sexual harassment or sexual violence against her is entitled to severance pay plus special compensation equal to ninety (90) days' daily wages (note: this 90-day resignation compensation remedy applies specifically to employer/manager harassment resignations under Art. 32(1)(b) and Art. 41(2), not automatically to all harassment cases)."
     },
     {
       "id": "art_92",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
       "article": "Article 92",
       "title": "Occupational Safety and Health (ILO C155)",
       "amharic_title": "የሥራ ላይ ደህንነትና ጤንነት (PPE)",
@@ -94,6 +112,8 @@
     },
     {
       "id": "art_113",
+      "doc_type": "official_law",
+      "source": "Ethiopian Labour Proclamation No. 1156/2019",
       "article": "Article 113",
       "title": "Trade Union Formation & Freedom of Association (ILO C87 & C98)",
       "amharic_title": "የሠራተኛ ማህበር ነፃነትና መደራጀት",

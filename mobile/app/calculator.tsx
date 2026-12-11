@@ -26,11 +26,12 @@ export default function StealthCalculatorScreen() {
   };
 
   const handlePress = (val: string) => {
-    const newBuffer = (inputBuffer + val).slice(-10);
+    const newBuffer = (inputBuffer + val).slice(-12);
     setInputBuffer(newBuffer);
 
-    // Secret unlock codes: 1156= (Labour Proclamation) or 2019= (Year of Proclamation)
-    if (newBuffer.endsWith('1156=') || newBuffer.endsWith('2019=')) {
+    // Configurable unlock code via EXPO_PUBLIC_UNLOCK_CODE environment variable
+    const unlockCode = process.env.EXPO_PUBLIC_UNLOCK_CODE || '1156=';
+    if (unlockCode && newBuffer.endsWith(unlockCode)) {
       unlockToYanchi();
       return;
     }
@@ -99,16 +100,16 @@ export default function StealthCalculatorScreen() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#ECEEF2" />
 
-      {/* Subtle Discreet Unlock Bar */}
+      {/* Subtle Discreet Unlock Bar (no hardcoded PIN exposed on screen) */}
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.unlockBtn}
           onPress={unlockToYanchi}
+          accessibilityLabel="Return to app"
           activeOpacity={0.7}
         >
-          <Text style={styles.unlockBtnText}>🛡️ Return to Yanchi AI</Text>
+          <Text style={styles.unlockBtnText}>Return</Text>
         </TouchableOpacity>
-        <Text style={styles.pinHint}>PIN: 1156=</Text>
       </View>
 
       <View style={styles.spacer} />

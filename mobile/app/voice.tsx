@@ -91,24 +91,28 @@ export default function VoiceAssistantScreen() {
     };
   }, [isPlaying, playbackSpeed]);
 
+  const detectLanguage = (text: string): 'am' | 'en' => {
+    return /[\u1200-\u137F]/.test(text) ? 'am' : 'en';
+  };
+
   const handleMicPress = async () => {
     if (voiceState === 'idle') {
       setVoiceState('listening');
       startPulse();
 
-      // Simulate listening and picking up an Amharic question
+      // Prototype simulation (microphone ASR preview)
       setTimeout(() => {
         setVoiceState('processing');
         stopPulse();
-        const detectedQuestion = 'የትርፍ ሰዓት ክፍያ ተመን ስንት ነው? / What are my overtime rights?';
-        setTranscript(detectedQuestion);
+        const detectedQuestion = 'What are my rights regarding overtime pay?';
+        setTranscript('Prototype demo: ' + detectedQuestion);
 
-        ask('What are my rights regarding overtime pay?', 'en', true).then(() => {
+        ask(detectedQuestion, detectLanguage(detectedQuestion), true).then(() => {
           setVoiceState('done');
           setAudioProgress(0);
           setIsPlaying(true);
         });
-      }, 2500);
+      }, 2000);
     } else if (voiceState === 'listening') {
       stopPulse();
       setVoiceState('idle');
@@ -125,7 +129,7 @@ export default function VoiceAssistantScreen() {
   const handleSampleSelect = (q: typeof SAMPLE_QUESTIONS[0]) => {
     setVoiceState('processing');
     setTranscript(`${q.amharic} (${q.english})`);
-    ask(q.english, 'en', true).then(() => {
+    ask(q.english, detectLanguage(q.english), true).then(() => {
       setVoiceState('done');
       setAudioProgress(0);
       setIsPlaying(true);
@@ -134,12 +138,12 @@ export default function VoiceAssistantScreen() {
 
   const handleManualSubmit = () => {
     if (!manualInput.trim()) return;
-    const query = manualInput.trim();
+    const query = manualInput.trim().slice(0, 1000);
     setManualInput('');
     setShowManualInput(false);
     setVoiceState('processing');
     setTranscript(query);
-    ask(query, 'en', true).then(() => {
+    ask(query, detectLanguage(query), true).then(() => {
       setVoiceState('done');
       setAudioProgress(0);
       setIsPlaying(true);
@@ -207,9 +211,9 @@ export default function VoiceAssistantScreen() {
           <Text style={styles.micLabel}>{getMicLabel()}</Text>
           <Text style={styles.micSublabel}>
             {voiceState === 'idle'
-              ? 'Tap microphone to speak or pick a common question below'
+              ? 'Prototype demo: tap mic for sample or type below. Supported: Amharic (am) & English (en)'
               : voiceState === 'listening'
-              ? 'Listening for Amharic or English speech...'
+              ? 'Simulating voice capture (prototype)...'
               : 'Consulting Proclamation No. 1156/2019...'}
           </Text>
 

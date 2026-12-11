@@ -2,8 +2,8 @@
 <html lang="am">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ያንቺ AI (Yanchi AI) — የሴት ሠራተኞች የሕግና ደመወዝ ረዳት</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1007,14 +1007,14 @@
     <header class="app-header" id="appHeader">
       <div class="header-row">
         <div class="brand-group">
-          <button id="navBackBtn" style="display: none; background: none; border: none; color: #FFF; font-size: 20px; cursor: pointer; padding-right: 4px;" onclick="goHome()">‹</button>
+          <button id="navBackBtn" aria-label="Go back to home" style="display: none; background: none; border: none; color: #FFF; font-size: 20px; cursor: pointer; padding-right: 4px;" onclick="goHome()">‹</button>
           <div class="brand-icon">🌸</div>
           <div>
             <div class="brand-title">ያንቺ AI</div>
             <div class="brand-sub">የሴት ሠራተኞች የሕግና ደመወዝ ረዳት</div>
           </div>
         </div>
-        <button class="stealth-toggle-btn" onclick="toggleStealth(true)" title="ካልኩሌተር አስመስል">
+        <button class="stealth-toggle-btn" aria-label="Switch to calculator disguise" onclick="toggleStealth(true)" title="ካልኩሌተር አስመስል">
           <span>🔢 123</span>
         </button>
       </div>
@@ -1028,10 +1028,10 @@
         <div class="hero-badge-tag">🌸 ለኢትዮጵያ ሴት የፋብሪካ ሠራተኞች</div>
         <h1 class="hero-title">እንኳን በደህና መጡ!</h1>
         <p class="hero-desc">
-          ያንቺ AI በሥራ ቦታዎ ስለሚገጥሟችሁ የደመወዝ፣ የትርፍ ሰዓት፣ የወሊድ ፈቃድ እና የደህንነት መብቶች ፈጣንና አስተማማኝ መልስ የሚሰጥ የሕግ ረዳት ነው።
+          ያንቺ AI በሥራ ቦታዎ ስለሚገጥሟችሁ የደመወዝ፣ የትርፍ ሰዓት፣ የወሊድ ፈቃድ እና የደህንነት መብቶች ትምህርታዊ የሕግ መረጃ የሚሰጥ ረዳት ነው።
         </p>
         <p style="font-size: 12px; color: var(--primary-accent); font-weight: 700; margin-bottom: 12px;">
-          ጥያቄዎን በድምፅ ወይም በጽሑፍ ይጠይቁ — ብቻዎን አይደሉም! ✨
+          ጥያቄዎን በድምፅ ወይም በጽሑፍ ይጠይቁ — የሚደገፉ ቋንቋዎች፡ አማርኛ እና እንግሊዝኛ (ለኦሮምኛ እና ትግርኛ ውስን ድጋፍ) ✨
         </p>
 
         <!-- Prominent Audio Guide Box -->
@@ -1040,60 +1040,71 @@
             መተግበሪያውን እንዴት መጠቀም ይቻላል?
           </div>
           <div style="font-size: 11px; color: var(--text-sec); margin-bottom: 10px;">
-            አጠቃቀሙንና የሚሰጠውን ጥቅም በአማርኛ ድምፅ ያዳምጡ
+            አጠቃቀሙንና የግላዊነት መረጃውን በአማርኛ ድምፅ ያዳምጡ
           </div>
-          <button class="audio-guide-btn" id="audioGuideBtn" onclick="toggleAudioGuide()">
+          <button class="audio-guide-btn" id="audioGuideBtn" aria-label="Listen to Amharic audio guide" onclick="toggleAudioGuide()">
             <span id="audioGuideIcon">🎧</span>
             <span id="audioGuideText">አጠቃቀሙን በድምፅ ስማ</span>
           </button>
           <div class="audio-guide-transcript" id="audioGuideTranscript">
             <strong>የድምፅ መመሪያ ይዘት፦</strong><br>
-            "እንኳን ወደ ያንቺ AI በደህና መጡ። ይህ መተግበሪያ በፋብሪካና በኢንዱስትሪ ፓርክ ውስጥ ለሚሰሩ ሴት ሠራተኞች የተዘጋጀ የሕግና የደመወዝ ረዳት ነው። ጥያቄዎን በድምፅ ማይክሮፎኑን ተጭነው ወይም በጽሑፍ መጠየቅ ይችላሉ። ስለ ትርፍ ሰዓት ክፍያ፣ የወሊድ እና የሕመም ፈቃድ፣ እንዲሁም የሥራ ቦታ ደህንነት በአዋጅ ቁጥር 1156/2011 መሠረት ፈጣንና ግልጽ መልስ ያገኛሉ። መረጃዎ ሙሉ በሙሉ በሚስጥር የተጠበቀ ነው።"
+            "እንኳን ወደ ያንቺ AI በደህና መጡ። ይህ መተግበሪያ በፋብሪካና በኢንዱስትሪ ፓርክ ውስጥ ለሚሰሩ ሠራተኞች የተዘጋጀ የሕግና የደመወዝ መረጃ ረዳት ነው። ጥያቄዎን በድምፅ ወይም በጽሑፍ መጠየቅ ይችላሉ። ያንቺ AI መልስዎን በዳታቤዝ አያስቀምጥም፤ ነገር ግን ጥያቄዎችዎ ለመልስ ዝግጅት በCode for Africa AI ጌትዌይ በኩል፣ እንዲሁም የድምፅ ቅጂዎች በAWS S3 / Amazon Transcribe እና በGoogle የንግግር አገልግሎት ለጊዜው ከተተረጎሙ በኋላ ወዲያውኑ ይሰረዛሉ።"
+          </div>
+        </div>
+
+        <!-- Amharic Consent & Honest Privacy Notice + Audio Slot -->
+        <div id="amharicPrivacyAudioSlot" style="background: #FFF; border: 1px solid #F1DFE4; border-radius: 12px; padding: 12px; text-align: left; font-size: 11.5px; line-height: 1.55; color: var(--text-sec);">
+          <strong style="color: var(--primary-dark);">🔒 የግላዊነትና የፈቃድ ማሳሰቢያ (Consent &amp; Privacy Notice)፦</strong><br>
+          ያንቺ AI የግል መለያ ወይም ቋሚ ዳታቤዝ አያስቀምጥም (Ghost Mode ሲዘጋ ከRAM ይጸዳል)። ሆኖም የጽሑፍ ጥያቄዎች ወደ Code for Africa (CfA) AI አገልግሎት፣ የድምፅ ቅጂዎች ደግሞ በAWS (S3/Transcribe) እና በGoogle/ብራውዘር የንግግር አገልግሎቶች በጊዜያዊነት ተስተናግደው ወዲያውኑ ይሰረዛሉ። ከመጠቀምዎ በፊት በዚህ ሂደት መስማማትዎን ያረጋግጡ።
+          <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-audio-mini" id="amharicConsentAudioBtn" aria-label="Listen to Amharic privacy notice" onclick="playConsentNoticeAudio()">
+              <span>🔊 የግላዊነት መግለጫውን በአማርኛ ስማ</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Mode Card 1: Ghost Mode (Default / Zero-Retention) -->
+      <!-- Mode Card 1: Ghost Mode (Default / No Server DB Retention) -->
       <div class="mode-card featured" onclick="startMode('ghost')">
         <div class="mode-header">
           <div class="mode-title-group">
             <div class="mode-icon-circle">🔒</div>
             <div>
               <div class="mode-title">የግልጽነት ሁኔታ (Ghost Mode)</div>
-              <span class="pill pill-ghost">✓ ፈጣንና ከምዝገባ ነፃ (ዜሮ ማከማቻ)</span>
+              <span class="pill pill-ghost">✓ ከምዝገባ ነፃ (ያለ ቋሚ ዳታቤዝ)</span>
             </div>
           </div>
         </div>
         <p class="mode-desc">
-          ምንም ምዝገባ ወይም አካውንት አያስፈልግም። ድምፅዎ እና ጥያቄዎችዎ መልስ እንዳገኙ ወዲያውኑ ይሰረዛሉ። ሙሉ ሚስጥራዊነት የተጠበቀ ነው።
+          ምንም ምዝገባ አያስፈልግም፤ መተግበሪያው ቋሚ ዳታቤዝ አያስቀምጥም። ጥያቄዎችዎና ድምፅዎ በCfA እና በAWS/Google አገልግሎቶች በጊዜያዊነት ከተሰሩ በኋላ ይሰረዛሉ።
         </p>
-        <button class="btn-main" onclick="startMode('ghost'); event.stopPropagation();">
+        <button class="btn-main" aria-label="Start in Ghost Mode" onclick="startMode('ghost'); event.stopPropagation();">
           በግልጽነት ሁኔታ ጀምር (Ghost Mode) →
         </button>
       </div>
 
-      <!-- Mode Card 2: Secure Mode -->
+      <!-- Mode Card 2: Standard Session -->
       <div class="mode-card" onclick="startMode('secure')">
         <div class="mode-header">
           <div class="mode-title-group">
             <div class="mode-icon-circle" style="background: #E3F2FD; color: #1565C0;">⭐</div>
             <div>
-              <div class="mode-title">የተጠበቀ አካውንት (Secure Mode)</div>
-              <span class="pill pill-secure">ለተከታታይ ክትትልና ድጋፍ</span>
+              <div class="mode-title">መደበኛ ክፍለ ጊዜ (Session Mode)</div>
+              <span class="pill pill-secure">ለአጭር ጊዜ የውይይት ክትትል</span>
             </div>
           </div>
         </div>
         <p class="mode-desc">
-          የተሰሉ ደመወዞችን ለማስቀመጥ፣ ተከታታይ የሕግ ጉዳዮችን ለመከታተል እና ከማህበረሰብ ቡድኖች ጋር ለመገናኘት።
+          በአንድ ክፍለ ጊዜ ውስጥ የደመወዝ ስሌቶችንና ተከታታይ ጥያቄዎችን በማህደር ሳያስቀምጡ ለመጠቀም።
         </p>
-        <button class="btn-secondary" onclick="startMode('secure'); event.stopPropagation();">
-          ይመዝገቡ ወይም ይግቡ (Secure Mode) →
+        <button class="btn-secondary" aria-label="Continue in Session Mode" onclick="startMode('secure'); event.stopPropagation();">
+          በመደበኛ ክፍለ ጊዜ ጀምር →
         </button>
       </div>
 
-      <!-- Privacy & Hotline Banner -->
+      <!-- Privacy & Verified Institutional Notice Banner -->
       <div style="text-align: center; margin-top: 16px; font-size: 11px; color: var(--text-muted);">
-        📞 ነፃ የሕግ እርዳታ መስመር፦ <strong>6922 (EWLA)</strong> | አዋጅ ቁጥር 1156/2011
+        🛡️ አስቸኳይ የፖሊስ እርዳታ፡ <strong>991</strong> | የሠራተኛ ቁጥጥር ቢሮ (MoLS) እና የአካባቢ የሕግ ድጋፍ | አዋጅ ቁጥር 1156/2019
       </div>
 
     </main>
@@ -1102,20 +1113,20 @@
     <main class="screen-container" id="screenWorkspace">
       
       <!-- 4 Big Easy Navigation Tabs -->
-      <nav class="workspace-nav">
-        <button class="ws-tab-btn active" id="tabBtnVoice" onclick="switchWsTab('voice')">
+      <nav class="workspace-nav" aria-label="Workspace sections">
+        <button class="ws-tab-btn active" id="tabBtnVoice" aria-label="Voice and Chat Assistant" onclick="switchWsTab('voice')">
           <span class="tab-icon">🎙️</span>
           <span class="tab-label">የድምፅና ውይይት</span>
         </button>
-        <button class="ws-tab-btn" id="tabBtnRights" onclick="switchWsTab('rights')">
+        <button class="ws-tab-btn" id="tabBtnRights" aria-label="My Labor Rights" onclick="switchWsTab('rights')">
           <span class="tab-icon">📜</span>
           <span class="tab-label">መብቶቼ</span>
         </button>
-        <button class="ws-tab-btn" id="tabBtnWage" onclick="switchWsTab('wage')">
+        <button class="ws-tab-btn" id="tabBtnWage" aria-label="Wage Calculator" onclick="switchWsTab('wage')">
           <span class="tab-icon">💰</span>
           <span class="tab-label">ደመወዝ ማስያዣ</span>
         </button>
-        <button class="ws-tab-btn" id="tabBtnCommunity" onclick="switchWsTab('community')">
+        <button class="ws-tab-btn" id="tabBtnCommunity" aria-label="Support Directory" onclick="switchWsTab('community')">
           <span class="tab-icon">🤝</span>
           <span class="tab-label">የማህበረሰብ ድጋፍ</span>
         </button>
@@ -1127,12 +1138,12 @@
         <!-- Big Friendly Mic Hero -->
         <div class="mic-hero-card">
           <div class="mic-button-wrapper">
-            <button class="big-mic-btn" id="mainMicBtn" onclick="toggleVoiceRecording()">
+            <button class="big-mic-btn" id="mainMicBtn" aria-label="Start or stop voice recording" onclick="toggleVoiceRecording()">
               <span id="micGlyph">🎤</span>
             </button>
           </div>
           <div class="mic-status-label" id="micStatusLabel">በድምፅ ለመጠየቅ ማይክሮፎኑን ይጫኑ</div>
-          <div class="mic-hint" id="micHint">ጥያቄዎን በአማርኛ በግልጽ ይናገሩ (ለምሳሌ፦ "የትርፍ ሰዓት ክፍያ ስንት ነው?")</div>
+          <div class="mic-hint" id="micHint">የሚደገፉ ቋንቋዎች፡ አማርኛ (am) እና እንግሊዝኛ (en)፤ ለኦሮምኛ (om) እና ትግርኛ (ti) በጽሑፍ ውስን ድጋፍ አለ</div>
           
           <!-- Animated Sound Bars -->
           <div class="sound-wave-bars" id="soundWaveBars">
@@ -1180,28 +1191,29 @@
 
         <!-- Text Input Alongside Voice -->
         <form class="chat-input-bar" onsubmit="handleTextChatSubmit(event)">
-          <input type="text" class="chat-input-field" id="chatInputText" placeholder="ጥያቄዎን እዚህ በጽሑፍ ይጻፉ..." autocomplete="off">
-          <button type="submit" class="btn-send" title="ላክ">➤</button>
+          <input type="text" class="chat-input-field" id="chatInputText" maxlength="1000" aria-label="Ask a labor rights question" placeholder="ጥያቄዎን እዚህ በጽሑፍ ይጻፉ (Amharic or English)..." autocomplete="off">
+          <button type="submit" class="btn-send" aria-label="Send message" title="ላክ">➤</button>
         </form>
 
       </section>
 
       <!-- TAB 2: Workers' Rights (መብቶቼ) -->
+      <!-- TODO: Requires lawyer sign-off -->
       <section class="ws-section" id="sectionRights">
         <div style="font-size: 14px; font-weight: 800; color: var(--primary); margin-bottom: 10px;">
-          📜 በሕጉ የተረጋገጡ የሠራተኛ መብቶች (አዋጅ ቁጥር 1156/2011)
+          📜 በሕጉ የተረጋገጡ የሠራተኛ መብቶች (አዋጅ ቁጥር 1156/2019)
         </div>
         <div class="rights-list">
           
           <div class="right-card">
-            <div class="right-badge">አንቀጽ 61 እና 68</div>
+            <div class="right-badge">አንቀጽ 61፣ 67(2) እና 68</div>
             <div class="right-title">⏰ መደበኛ የሥራ ሰዓት እና የትርፍ ሰዓት ክፍያ</div>
             <div class="right-desc">
-              መደበኛ የሥራ ሰዓት በቀን ከ8 ሰዓት፣ በሳምንት ከ48 ሰዓት መብለጥ የለበትም።<br>
+              መደበኛ የሥራ ሰዓት በቀን ከ8 ሰዓት፣ በሳምንት ከ48 ሰዓት መብለጥ የለበትም፤ የትርፍ ሰዓት ገደብ በቀን 4 ሰዓት፣ በሳምንት 12 ሰዓት ነው (አንቀጽ 67(2))።<br>
               • <strong>የቀን ትርፍ ሰዓት (12:00 - 4:00):</strong> በ1.5 እጥፍ<br>
               • <strong>የሌሊት ትርፍ ሰዓት (4:00 - 12:00):</strong> በ1.75 እጥፍ<br>
-              • <strong>የሳምንት ዕረፍት ቀን:</strong> በ2.0 እጥፍ<br>
-              • <strong>የሕዝብ በዓል ቀን:</strong> በ2.5 እጥፍ ይሰላል።
+              • <strong>የሳምንት ዕረፍት ቀን (አንቀጽ 69):</strong> በ2.0 እጥፍ<br>
+              • <strong>የሕዝብ በዓል ቀን (አንቀጽ 73–75):</strong> በ2.5 እጥፍ ይሰላል።
             </div>
           </div>
 
@@ -1209,31 +1221,31 @@
             <div class="right-badge">አንቀጽ 87 እና 88 (ILO C183)</div>
             <div class="right-title">🤰 የወሊድ ፈቃድ እና የእርግዝና ጥበቃ</div>
             <div class="right-desc">
-              እርጉዝ ሠራተኛ ከወሊድ በፊት 30 ተከታታይ ቀናት፣ ከወሊድ በኋላ 90 ተከታታይ ቀናት (በአጠቃላይ <strong>120 ቀናት</strong>) ሙሉ ደመወዝ የሚከፈልበት የወሊድ ፈቃድ ታገኛለች። ነፍሰጡር ሠራተኛ በሌሊትና በትርፍ ሰዓት እንድትሠራ አይገደድም፤ በእርግዝና ምክንያት ከሥራ ማሰናበት በሕግ የተከለከለ ነው።
+              እርጉዝ ሠራተኛ ከወሊድ በፊት 30 ተከታታይ ቀናት፣ ከወሊድ በኋላ 90 ተከታታይ ቀናት (በአጠቃላይ <strong>120 ቀናት</strong>) ሙሉ ደመወዝ የሚከፈልበት የወሊድ ፈቃድ ታገኛለች (አንቀጽ 88)። ነፍሰጡር ሠራተኛ በሌሊት (10:00 PM–6:00 AM) እና በትርፍ ሰዓት እንድትሠራ የተከለከለ ነው (አንቀጽ 87)።
             </div>
           </div>
 
           <div class="right-card">
-            <div class="right-badge">አንቀጽ 65 እና 66</div>
+            <div class="right-badge">አንቀጽ 77 እና 85–86</div>
             <div class="right-title">📅 የዓመት እና የሕመም ፈቃድ</div>
             <div class="right-desc">
-              ለአንድ ዓመት አገልግሎት 16 የሥራ ቀናት የዓመት ፈቃድ ይሰጣል፤ ለእያንዳንዱ ተጨማሪ ሁለት ዓመት 1 ቀን ይጨመራል። ለሕመም እስከ 6 ወር ፈቃድ በሕጉ ተደንግጓል።
+              ለአንድ ዓመት አገልግሎት 16 የሥራ ቀናት የዓመት ፈቃድ ይሰጣል (አንቀጽ 77)፤ ለእያንዳንዱ ተጨማሪ ሁለት ዓመት 1 ቀን ይጨመራል። ለሕመም እስከ 6 ወር ፈቃድ በሕጉ ተደንግጓል (አንቀጽ 85–86)።
             </div>
           </div>
 
           <div class="right-card">
-            <div class="right-badge">2008 OSH መመሪያ</div>
+            <div class="right-badge">አንቀጽ 92 (ILO C155)</div>
             <div class="right-title">🛡️ የሥራ ቦታ ደህንነትና ጤና ጥበቃ</div>
             <div class="right-desc">
-              አሰሪው ነፃ የደህንነት መጠበቂያ አልባሳት (ጓንት፣ ጭንብል፣ ጫማ)፣ ንጹህ የመጠጥ ውሃ፣ በቂ አየርና የመጀመሪያ እርዳታ የማቅረብ ሕጋዊ ግዴታ አለበት።
+              አሰሪው ነፃ የደህንነት መጠበቂያ አልባሳት (PPE)፣ ንጹህ የመጠጥ ውሃ፣ በቂ አየርና የመጀመሪያ እርዳታ የማቅረብ ሕጋዊ ግዴታ አለበት።
             </div>
           </div>
 
           <div class="right-card">
-            <div class="right-badge">አንቀጽ 14 እና 27</div>
+            <div class="right-badge">አንቀጽ 14(1)(h)፣ 32(1)(b) እና 41(2) (ILO C190)</div>
             <div class="right-title">⚖️ ከጾታዊ ትንኮሳ እና ጥቃት ጥበቃ</div>
             <div class="right-desc">
-              በሥራ ቦታ የሚፈጸም የጾታ ትንኮሳ፣ ዛቻ ወይም የስነ-ልቦና ጫና በሕግ በጥብቅ የተከለከለ ነው። ተጎጂዋ ያለማስጠንቀቂያ ውል በማቋረጥ የሥንብት ካሳ የመጠየቅ ሙሉ መብት አላት።
+              በአሰሪ የሚፈጸም የጾታ ትንኮሳ ወይም ጥቃት በአንቀጽ 14(1)(h) የተከለከለ ነው። በአሰሪው ወይም በአስተዳደር ኃላፊ ትንኮሳ ምክንያት ሠራተኛዋ በአንቀጽ 32(1)(b) እና 41(2) መሠረት ውሏን ስታቋርጥ የ90 ቀናት ደመወዝ ካሳና የስንብት ክፍያ መብት አላት።
             </div>
           </div>
 
@@ -1247,42 +1259,42 @@
             💰 የደመወዝ እና የትርፍ ሰዓት ማስያዣ
           </div>
           <div style="font-size: 12px; color: var(--text-sec); margin-bottom: 14px;">
-            በአዋጅ ቁጥር 1156/2011 መሠረት ትክክለኛ የትርፍ ሰዓት ክፍያዎን ያሰሉ
+            በአዋጅ ቁጥር 1156/2019 መሠረት ትክክለኛ የትርፍ ሰዓት ክፍያዎን ያሰሉ
           </div>
 
           <div class="form-group">
-            <label class="form-label">መሠረታዊ ወርሃዊ ደመወዝ (በብር)፦</label>
+            <label class="form-label" for="calcBasicPay">መሠረታዊ ወርሃዊ ደመወዝ (በብር)፦</label>
             <input type="number" class="form-input" id="calcBasicPay" value="10400" min="1" step="50">
           </div>
 
           <div class="form-group">
-            <label class="form-label">የወር መደበኛ የሥራ ሰዓት (ነባሪ፡ 208 ሰዓት)፦</label>
-            <input type="number" class="form-input" id="calcDivisor" value="208" readonly style="background: #F8ECEF;">
+            <label class="form-label" for="calcDivisor">የወር መደበኛ የሥራ ሰዓት (ነባሪ ግምት፡ 208 ሰዓት — መቀየር ይቻላል)፦</label>
+            <input type="number" class="form-input" id="calcDivisor" value="208" min="1" step="1">
           </div>
 
           <div class="calc-row-grid">
             <div class="form-group">
-              <label class="form-label">የቀን ትርፍ ሰዓት (1.5x)፦</label>
+              <label class="form-label" for="calcDaytime">የቀን ትርፍ ሰዓት (1.5x)፦</label>
               <input type="number" class="form-input" id="calcDaytime" value="4" min="0" step="0.5">
             </div>
             <div class="form-group">
-              <label class="form-label">የሌሊት ትርፍ ሰዓት (1.75x)፦</label>
+              <label class="form-label" for="calcNighttime">የሌሊት ትርፍ ሰዓት (1.75x)፦</label>
               <input type="number" class="form-input" id="calcNighttime" value="2" min="0" step="0.5">
             </div>
           </div>
 
           <div class="calc-row-grid">
             <div class="form-group">
-              <label class="form-label">የዕረፍት ቀን ሰዓት (2.0x)፦</label>
+              <label class="form-label" for="calcRestDay">የዕረፍት ቀን ሰዓት (2.0x)፦</label>
               <input type="number" class="form-input" id="calcRestDay" value="4" min="0" step="0.5">
             </div>
             <div class="form-group">
-              <label class="form-label">የሕዝብ በዓል ሰዓት (2.5x)፦</label>
+              <label class="form-label" for="calcHoliday">የሕዝብ በዓል ሰዓት (2.5x)፦</label>
               <input type="number" class="form-input" id="calcHoliday" value="8" min="0" step="0.5">
             </div>
           </div>
 
-          <button class="btn-main" onclick="executeWageCalculation()">
+          <button class="btn-main" aria-label="Calculate wage and overtime" onclick="executeWageCalculation()">
             <span>🧮 ደመወዜን አስላ</span>
           </button>
         </div>
@@ -1323,94 +1335,54 @@
               <span id="resGrossEarnings">12,275.00 ብር</span>
             </div>
           </div>
+          <div id="wageWarningsBox" style="display: none; margin-top: 10px; font-size: 11.5px; color: var(--warning-text); background: var(--warning-bg); padding: 8px 10px; border-radius: 8px;"></div>
 
-          <button class="btn-secondary" style="margin-top: 12px;" onclick="speakWageResults()">
+          <button class="btn-secondary" style="margin-top: 12px;" aria-label="Listen to wage calculation summary" onclick="speakWageResults()">
             <span>🔊 ስሌቱን በድምፅ ስማ</span>
           </button>
         </div>
       </section>
 
-      <!-- TAB 4: Community Support (የማህበረሰብ ድጋፍ እና አምባሳደሮች) -->
+      <!-- TAB 4: Community Support (Verified Institutional Channels Only; Fake Ambassador Flow Removed) -->
       <section class="ws-section" id="sectionCommunity">
-        
-        <!-- Peer Ambassadors Directory -->
+
+        <!-- Verified Institutional Support Directory -->
         <div class="card">
-          <div style="font-size: 14px; font-weight: 800; color: var(--primary); margin-bottom: 4px;">
-            👭 የአቻ አምባሳደሮች አድራሻ (Peer Ambassadors)
-          </div>
-          <div style="font-size: 12px; color: var(--text-sec); margin-bottom: 12px;">
-            በኢንዱስትሪ ፓርክዎ ውስጥ የሰለጠኑ ሴት አምባሳደሮች ጋር ሚስጥራዊ ግንኙነት
+          <div style="font-size: 14px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">
+            📞 የተረጋገጡ የድጋፍ እና የቅሬታ አድራሻዎች
           </div>
 
-          <div class="ambassador-card">
-            <div class="ambassador-info">
-              <div class="ambassador-avatar">ሳ</div>
-              <div>
-                <div style="font-weight: 700; font-size: 13px;">አምባሳደር ሳራ</div>
-                <div style="font-size: 11px; color: var(--text-muted);">ቦሌ ሌሚ ኢንዱስትሪ ፓርክ</div>
-              </div>
-            </div>
-            <button class="btn-audio-mini" onclick="contactAmbassador('ሳራ', 'ቦሌ ሌሚ')">መልእክት ላክ 💬</button>
-          </div>
-
-          <div class="ambassador-card">
-            <div class="ambassador-info">
-              <div class="ambassador-avatar">መ</div>
-              <div>
-                <div style="font-weight: 700; font-size: 13px;">አምባሳደር መቅደስ</div>
-                <div style="font-size: 11px; color: var(--text-muted);">ቂሊንጦ ኢንዱስትሪ ፓርክ</div>
-              </div>
-            </div>
-            <button class="btn-audio-mini" onclick="contactAmbassador('መቅደስ', 'ቂሊንጦ')">መልእክት ላክ 💬</button>
-          </div>
-
-          <div class="ambassador-card">
-            <div class="ambassador-info">
-              <div class="ambassador-avatar">ት</div>
-              <div>
-                <div style="font-weight: 700; font-size: 13px;">አምባሳደር ትዕግስት</div>
-                <div style="font-size: 11px; color: var(--text-muted);">ሀዋሳ ኢንዱስትሪ ፓርክ</div>
-              </div>
-            </div>
-            <button class="btn-audio-mini" onclick="contactAmbassador('ትዕግስት', 'ሀዋሳ')">መልእክት ላክ 💬</button>
+          <div id="verifiedContactsList" style="font-size: 12px; line-height: 1.8; color: var(--text-sec);">
+            • <strong>የፖሊስ አስቸኳይ እርዳታ (Police Emergency):</strong> <span style="color: var(--primary); font-weight: 800;">991</span> (ለአፋጣኝ የአካል አደጋ)<br>
+            • <strong>የሥራና ክህሎት ሚኒስቴር (MoLS) / የሠራተኛ ቁጥጥር ቢሮ:</strong> የአካባቢ የሥራ ቁጥጥር ቢሮ<br>
+            • <strong>የፋብሪካው የሠራተኛ ማህበር ተወካይ / የሠራተኞች ኮሚቴ:</strong> በፋብሪካው ውስጥ ያለ የማህበር ተወካይ<br>
+            • <strong>የአካባቢ የሕግ ድጋፍ ቢሮ / EWLA ቢሮዎች:</strong> ነፃ የሕግ ምክር (አክቲቭ የስልክ ቁጥሮችን በአካባቢዎ ያረጋግጡ)
           </div>
         </div>
 
         <!-- Anonymous Solidarity & Experience Sharing Space -->
         <div class="card card-warm">
           <div style="font-size: 14px; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px;">
-            💬 ስም-አልባ የአቻ ውይይት (Solidarity Space)
-          </div>
-          <div style="font-size: 12px; color: var(--text-sec); margin-bottom: 10px;">
-            ስምዎ ሳይገለጽ የሥራ ገጠመኞችን ያጋሩ እና ከተሞክሮ ይማሩ
+            💬 የተለመዱ የሥራ ቦታ ጥያቄዎች
           </div>
 
           <div style="background: #FFF; border-radius: 12px; padding: 12px; border: 1px solid #F1DFE4; margin-bottom: 8px;">
-            <div style="font-size: 11px; color: var(--primary-accent); font-weight: 700;">ጥያቄ ከቦሌ ሌሚ ሠራተኛ፦</div>
+            <div style="font-size: 11px; color: var(--primary-accent); font-weight: 700;">ጥያቄ ከፋብሪካ ሠራተኛ፦</div>
             <div style="font-size: 12px; color: var(--text-main); margin-top: 3px;">
               "እርጉዝ ሆኜ በሌሊት ስራ እንዳድር ቢጠይቁኝ የመከልከል መብት አለኝ?"
             </div>
             <div style="font-size: 11px; color: var(--success-text); margin-top: 5px; font-weight: 600;">
-              ✓ የሕግ መልስ፦ በአዋጅ ቁጥር 1156/2011 አንቀጽ 87 መሠረት ነፍሰጡር ሠራተኛ ከምሽቱ 4፡00 እስከ ንጋቱ 12፡00 እንዳትሠራ ሕጉ ይከለክላል።
+              ✓ የሕግ መልስ፦ በአዋጅ ቁጥር 1156/2019 አንቀጽ 87 መሠረት ነፍሰጡር ሠራተኛ ከምሽቱ 4፡00 (10:00 PM) እስከ ንጋቱ 12፡00 (6:00 AM) እንዳትሠራ ሕጉ ይከለክላል።
             </div>
           </div>
         </div>
 
-        <!-- Verified Women's Helplines Directory -->
-        <div class="card">
-          <div style="font-size: 14px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">
-            📞 የተረጋገጡ የነፃ ድጋፍ መስመሮች
-          </div>
-
-          <div style="font-size: 12px; line-height: 1.8; color: var(--text-sec);">
-            • <strong>የኢትዮጵያ ሴት የሕግ ባለሙያዎች ማኅበር (EWLA):</strong> ነፃ መስመር <span style="color: var(--primary); font-weight: 800;">6922</span><br>
-            • <strong>የሥራና ክህሎት ሚኒስቴር የሠራተኛ ቁጥጥር:</strong> ነፃ መስመር <span style="color: var(--primary); font-weight: 800;">8221</span><br>
-            • <strong>የኢትዮጵያ ሠራተኛ ማኅበራት ኮንፌዴሬሽን (CETU):</strong> <span style="color: var(--primary); font-weight: 800;">+251 11 551 5444</span><br>
-            • <strong>የአዲስ አበባ ዩኒቨርሲቲ ነፃ የሕግ ክሊኒክ:</strong> ስድስት ኪሎ ግቢ
-          </div>
-        </div>
-
       </section>
+
+      <!-- Persistent Static Legal Disclaimer Banner (Kept in UI footer rather than LLM prompt) -->
+      <footer id="workspaceDisclaimerBanner" style="margin-top: 14px; padding: 10px 12px; background: #FFF; border: 1px solid var(--card-border); border-radius: 12px; font-size: 11px; line-height: 1.5; color: var(--text-muted); text-align: center;">
+        ⚖️ ይህ መተግበሪያ በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 ላይ የተመሠረተ ትምህርታዊ የሕግ መረጃ እንጂ መደበኛ የፍርድ ቤት ውክልና አይደለም።
+      </footer>
 
     </main>
 
@@ -1418,48 +1390,56 @@
     <div class="stealth-overlay" id="stealthOverlay">
       <div class="stealth-top">
         <span class="stealth-title">Standard Calculator</span>
-        <button class="stealth-close-btn" onclick="toggleStealth(false)">✕ ተመለስ</button>
+        <button class="stealth-close-btn" aria-label="Return from calculator disguise" onclick="toggleStealth(false)">✕ ተመለስ</button>
       </div>
       <div class="stealth-display" id="stealthDisplay">0</div>
       <div class="stealth-grid">
-        <button class="calc-btn fn" onclick="calcInput('C')">C</button>
-        <button class="calc-btn fn" onclick="calcInput('±')">±</button>
-        <button class="calc-btn fn" onclick="calcInput('%')">%</button>
-        <button class="calc-btn op" onclick="calcInput('÷')">÷</button>
+        <button class="calc-btn fn" aria-label="Clear" onclick="calcInput('C')">C</button>
+        <button class="calc-btn fn" aria-label="Plus minus" onclick="calcInput('±')">±</button>
+        <button class="calc-btn fn" aria-label="Percent" onclick="calcInput('%')">%</button>
+        <button class="calc-btn op" aria-label="Divide" onclick="calcInput('÷')">÷</button>
 
-        <button class="calc-btn" onclick="calcInput('7')">7</button>
-        <button class="calc-btn" onclick="calcInput('8')">8</button>
-        <button class="calc-btn" onclick="calcInput('9')">9</button>
-        <button class="calc-btn op" onclick="calcInput('×')">×</button>
+        <button class="calc-btn" aria-label="7" onclick="calcInput('7')">7</button>
+        <button class="calc-btn" aria-label="8" onclick="calcInput('8')">8</button>
+        <button class="calc-btn" aria-label="9" onclick="calcInput('9')">9</button>
+        <button class="calc-btn op" aria-label="Multiply" onclick="calcInput('×')">×</button>
 
-        <button class="calc-btn" onclick="calcInput('4')">4</button>
-        <button class="calc-btn" onclick="calcInput('5')">5</button>
-        <button class="calc-btn" onclick="calcInput('6')">6</button>
-        <button class="calc-btn op" onclick="calcInput('-')">-</button>
+        <button class="calc-btn" aria-label="4" onclick="calcInput('4')">4</button>
+        <button class="calc-btn" aria-label="5" onclick="calcInput('5')">5</button>
+        <button class="calc-btn" aria-label="6" onclick="calcInput('6')">6</button>
+        <button class="calc-btn op" aria-label="Subtract" onclick="calcInput('-')">-</button>
 
-        <button class="calc-btn" onclick="calcInput('1')">1</button>
-        <button class="calc-btn" onclick="calcInput('2')">2</button>
-        <button class="calc-btn" onclick="calcInput('3')">3</button>
-        <button class="calc-btn op" onclick="calcInput('+')">+</button>
+        <button class="calc-btn" aria-label="1" onclick="calcInput('1')">1</button>
+        <button class="calc-btn" aria-label="2" onclick="calcInput('2')">2</button>
+        <button class="calc-btn" aria-label="3" onclick="calcInput('3')">3</button>
+        <button class="calc-btn op" aria-label="Add" onclick="calcInput('+')">+</button>
 
-        <button class="calc-btn" style="grid-column: span 2;" onclick="calcInput('0')">0</button>
-        <button class="calc-btn" onclick="calcInput('.')">.</button>
-        <button class="calc-btn op" onclick="calcInput('=')">=</button>
+        <button class="calc-btn" aria-label="0" style="grid-column: span 2;" onclick="calcInput('0')">0</button>
+        <button class="calc-btn" aria-label="Decimal point" onclick="calcInput('.')">.</button>
+        <button class="calc-btn op" aria-label="Equals" onclick="calcInput('=')">=</button>
       </div>
     </div>
 
   </div>
 
   <script>
-    // Unified API Base URL
-    const API_BASE = window.location.origin.includes('8000') ? window.location.origin : 'http://localhost:8000';
-    
-    // Step 5 Offline Hotline Config — isolate for easy verification/toggle
-    // TODO: Verify active toll-free worker hotline before production
-    const OFFLINE_HOTLINE_NUMBER = "6922";
+    // Unified API Base URL & Auth Config (from server-injected window.__YANCHI_BOOT__ or VITE_API_URL)
+    const _bootCfg = window.__YANCHI_BOOT__ || {};
+    const API_BASE = (_bootCfg.apiBase || window.location.origin).replace(/\/+$/, '');
 
-    // Conversation memory configuration (synchronized with backend app/config.py)
-    // Retains up to MAX_HISTORY_TURNS user/assistant turns in RAM during the active session (zero disk storage).
+    function getAuthHeaders(includeJson = true) {
+      const h = {};
+      if (includeJson) h['Content-Type'] = 'application/json';
+      if (_bootCfg.deviceToken) h['X-Device-Token'] = _bootCfg.deviceToken;
+      return h;
+    }
+
+    function detectInputLanguage(text) {
+      if (!text) return 'am';
+      return /[\u1200-\u137F]/.test(text) ? 'am' : 'en';
+    }
+
+    // Conversation memory configuration (RAM-only; server strips untrusted client assistant turns)
     const ENABLE_CONVERSATION_MEMORY = true;
     const MAX_HISTORY_TURNS = 4;
     let conversationHistory = [];
@@ -1472,10 +1452,10 @@
     function recordConversationTurn(userText, assistantText) {
       if (!ENABLE_CONVERSATION_MEMORY || MAX_HISTORY_TURNS <= 0) return;
       if (userText && userText.trim()) {
-        conversationHistory.push({ role: 'user', content: userText.trim() });
+        conversationHistory.push({ role: 'user', content: userText.trim().slice(0, 1000) });
       }
       if (assistantText && assistantText.trim()) {
-        conversationHistory.push({ role: 'assistant', content: assistantText.trim() });
+        conversationHistory.push({ role: 'assistant', content: assistantText.trim().slice(0, 1000) });
       }
       const maxMsgs = MAX_HISTORY_TURNS * 2;
       if (conversationHistory.length > maxMsgs) {
@@ -1483,28 +1463,10 @@
       }
     }
 
-    // Explicit, configurable support channels so Emergency Assistant C never invents contacts
-    const VERIFIED_SUPPORT_CHANNELS = [
-      "የሠራተኛ ቁጥጥር ቢሮ / የሥራና ክህሎት ሚኒስቴር (MoLS)",
-      "የፋብሪካው የሠራተኛ ማህበር ተወካይ / የሠራተኞች ኮሚቴ",
-      "የሕግ ድጋፍ ቢሮ / የሴቶች የሕግ ባለሙያዎች ማኅበር (EWLA)"
-    ];
-
-    // Step 3: Emergency Assistant (Assistant C) — warm, friendly, and strictly constrained to verified statutory summary rules
-    const AMHARIC_SYSTEM_PROMPT = `እርስዎ የያንቺ AI (Yanchi AI) ነዎት። በኢትዮጵያ በፋብሪካና በኢንዱስትሪ ፓርክ ውስጥ ለሚሰሩ ሴትና ወንድ ሠራተኞች በአማርኛ በሞቀ፣ ተግባቢ፣ አበረታች እና አክባሪ መንፈስ ቀላል የሕግ መረጃ የሚሰጡ ጓደኛና ረዳት ነዎት።
-ሁልጊዜ መልስዎን በሞቀ ሰላምታና አበረታች ቃል ይጀምሩ (ለምሳሌ፦ "ሰላም ውድ ጓደኛዬ! ጥያቄዎን በደስታ እመልሳለሁ።")።
-
-ጥብቅ መመሪያዎች (ከተረጋገጡት ድንጋጌዎች ውጭ አይግመቱ)፦
-1. መሠረታዊ ሕግ፦ መልሶችዎን በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና በዓለም አቀፍ የሥራ ድርጅት (ILO) ስምምነቶች ላይ ብቻ ይመሥርቱ፤ ለጥያቄው አግባብ የሌላቸውን አንቀጾች፣ ስልክ ቁጥሮችን ወይም አድራሻዎችን አይፍጠሩ።
-2. የተረጋገጡ ድንጋጌዎች፦
-   - መደበኛ የሥራ ሰዓት (አንቀጽ 61 እና ILO C1/C14)፦ በቀን 8 ሰዓት፣ በሳምንት 48 ሰዓት።
-   - ትርፍ ሰዓት ክፍያ (አንቀጽ 68)፦ የቀን 1.5x፣ የሌሊት (10:00 PM–6:00 AM) 1.75x፣ የሳምንት ዕረፍት 2.0x፣ የሕዝብ በዓል 2.5x።
-   - የወሊድ ፈቃድ (አንቀጽ 88 እና ILO Convention No. 183)፦ 120 ተከታታይ ቀናት (30 ቀናት ከወሊድ በፊት + 90 ቀናት ከወሊድ በኋላ) ሙሉ ደመወዝ። (ለወሊድ ፈቃድ አንቀጽ 67ን በፍጹም አይጠቅሱ)።
-   - የእርግዝና ጥበቃ (አንቀጽ 87)፦ ነፍሰ ጡር ሠራተኛ በሌሊት (10:00 PM–6:00 AM) እና በትርፍ ሰዓት እንድትሠራ የተከለከለ ነው።
-   - ጾታዊ ትንኮሳና ጥቃት (አንቀጽ 14(1)(f) እና 32(1)(b) እና ILO C190)፦ በአስቸኳይ ደህንነትን ያስቀድሙ፤ ውል በማቋረጥ የ90 ቀናት ደመወዝ ካሳ + ስንብት ክፍያ መብት አለ።
-   - የሥራ ቦታ ደህንነት (አንቀጽ 92 እና ILO C155)፦ ነፃ የመከላከያ መሣሪያ (PPE)።
-3. ቅን ልቦና (Honest Abstention)፦ ጥያቄው ከላይ ከተጠቀሱት የተረጋገጡ ድንጋጌዎች ውጭ ከሆነ በትህትና ይቅርታ ጠይቀው መረጃው እንደሌለዎት በግልጽ ይናገሩና የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን እንዲያነጋግሩ ይምከሩ (${VERIFIED_SUPPORT_CHANNELS.join(' / ')})።
-4. ቅርጽና ማጠቃለያ፦ መልስዎ በ1 አጭር፣ የተሟላ አንቀጽ (2–4 ሙሉ ዓረፍተ ነገሮች—ዓረፍተ ነገር ሳይቋረጥ) ይሁን፤ መጨረሻ ላይ ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አለመሆኑን በትህትና ይግለጹ።`;
+    function playConsentNoticeAudio() {
+      const consentText = "ያንቺ AI የግል መለያ ወይም ቋሚ ዳታቤዝ አያስቀምጥም። ሆኖም የጽሑፍ ጥያቄዎች ወደ Code for Africa AI አገልግሎት፣ የድምፅ ቅጂዎች ደግሞ በAWS እና በGoogle የንግግር አገልግሎቶች በጊዜያዊነት ተስተናግደው ወዲያውኑ ይሰረዛሉ።";
+      speakText(consentText, 'am');
+    }
 
     // Global state
     let activeMode = 'ghost'; // 'ghost' or 'secure'
@@ -1596,12 +1558,12 @@
       if (text) text.innerText = 'ድምፁ በመዘጋጀት ላይ ነው...';
       if (transcript) transcript.style.display = 'block';
 
-      const guideScript = "እንኳን ወደ ያንቺ አይ ኤ በደህና መጡ። ይህ መተግበሪያ በፋብሪካ ውስጥ ለሚሰሩ ሴት ሠራተኞች የተዘጋጀ የሕግና የደመወዝ ረዳት ነው። ጥያቄዎን በድምፅ ማይክሮፎኑን ተጭነው ወይም በጽሑፍ መጠየቅ ይችላሉ። ስለ ትርፍ ሰዓት ክፍያ፣ የወሊድ እና የሕመም ፈቃድ፣ እንዲሁም የሥራ ቦታ ደህንነት በአዋጅ ቁጥር 1156/2011 መሠረት ፈጣንና ግልጽ መልስ ያገኛሉ። መረጃዎ ሙሉ በሙሉ በሚስጥር የተጠበቀ ነው።";
+      const guideScript = "እንኳን ወደ ያንቺ AI በደህና መጡ። ይህ መተግበሪያ በፋብሪካና በኢንዱስትሪ ፓርክ ውስጥ ለሚሰሩ ሠራተኞች የተዘጋጀ የሕግና የደመወዝ መረጃ ረዳት ነው። ጥያቄዎን በድምፅ ወይም በጽሑፍ መጠየቅ ይችላሉ። ያንቺ AI መልስዎን በዳታቤዝ አያስቀምጥም፤ ነገር ግን ጥያቄዎችዎ በCode for Africa AI አገልግሎት፣ የድምፅ ቅጂዎች ደግሞ በAWS እና በGoogle የንግግር አገልግሎት በጊዜያዊነት ከተተረጎሙ በኋላ ወዲያውኑ ይሰረዛሉ።";
 
       try {
         const response = await fetch(`${API_BASE}/api/v1/synthesize`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders(true),
           body: JSON.stringify({ text: guideScript, language: 'am' })
         });
 
@@ -1875,251 +1837,330 @@
       if (statusLabel) statusLabel.innerText = 'ድምፅዎ እየተተረጎመና መልስ እየተዘጋጀ ነው...';
       if (hint) hint.innerText = 'የሕግ ድንጋጌዎችን በማዘጋጀት ላይ...';
 
-      // 1. Unified Amazon Transcribe + CfA RAG Voice Pipeline
+      // Safe DOM helper: populates an AI chat bubble purely via textContent + addEventListener (XSS-safe)
+      function renderSafeAiBubble(aiBubble, { answerText, citationText, sourcesList, usedFallback, isCrisisTriage, langCode }) {
+        aiBubble.textContent = '';
+
+        const header = document.createElement('div');
+        header.className = 'ai-reply-header';
+
+        const titleBadge = document.createElement('span');
+        titleBadge.className = 'ai-title-badge';
+        titleBadge.textContent = isCrisisTriage ? '🛡️ አስቸኳይ የደህንነት ድጋፍ' : '🌸 ያንቺ AI የሕግ ረዳት';
+
+        const statusBadge = document.createElement('span');
+        statusBadge.style.fontSize = '11px';
+        if (usedFallback) {
+          statusBadge.style.color = 'var(--warning-text)';
+          statusBadge.textContent = '⚠ መጠባበቂያ መልስ (Fallback)';
+        } else if (isCrisisTriage) {
+          statusBadge.style.color = 'var(--primary)';
+          statusBadge.textContent = 'አፋጣኝ የደህንነት መመሪያ';
+        } else {
+          statusBadge.style.color = 'var(--success-text)';
+          statusBadge.textContent = '✓ ተጠናቋል';
+        }
+
+        header.appendChild(titleBadge);
+        header.appendChild(statusBadge);
+        aiBubble.appendChild(header);
+
+        const bodyDiv = document.createElement('div');
+        bodyDiv.className = 'ai-answer-text';
+        bodyDiv.style.whiteSpace = 'pre-line';
+        bodyDiv.textContent = answerText;
+        aiBubble.appendChild(bodyDiv);
+
+        if (citationText || (sourcesList && sourcesList.length > 0)) {
+          const citBox = document.createElement('div');
+          citBox.className = 'ai-citation-box';
+          const citStrong = document.createElement('strong');
+          citStrong.textContent = '📌 የሕግ ድንጋጌ፦ ';
+          citBox.appendChild(citStrong);
+          citBox.appendChild(document.createTextNode(citationText || ''));
+
+          if (sourcesList && sourcesList.length > 0) {
+            const pillsRow = document.createElement('div');
+            pillsRow.style.display = 'flex';
+            pillsRow.style.flexWrap = 'wrap';
+            pillsRow.style.gap = '4px';
+            pillsRow.style.marginTop = '8px';
+            sourcesList.slice(0, 4).forEach((srcText) => {
+              const pill = document.createElement('span');
+              pill.style.background = 'rgba(128,0,32,0.08)';
+              pill.style.color = 'var(--primary)';
+              pill.style.fontSize = '11px';
+              pill.style.padding = '3px 8px';
+              pill.style.borderRadius = '12px';
+              pill.style.border = '1px solid rgba(128,0,32,0.18)';
+              pill.style.fontWeight = '600';
+              pill.textContent = '✓ ' + String(srcText);
+              pillsRow.appendChild(pill);
+            });
+            citBox.appendChild(pillsRow);
+          }
+          aiBubble.appendChild(citBox);
+        }
+
+        const audioRow = document.createElement('div');
+        audioRow.className = 'ai-audio-action-row';
+
+        const listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'btn-audio-mini';
+        listenBtn.setAttribute('aria-label', 'Listen to this response again');
+        listenBtn.textContent = '🔊 መልሱን በድምፅ ስማ / ድጋሚ አዳምጥ';
+        // Direct closure listener over JS string — apostrophes/quotes never break playback
+        listenBtn.addEventListener('click', () => {
+          speakText(String(answerText || '').slice(0, 350), langCode || 'am');
+        });
+
+        const stopBtn = document.createElement('button');
+        stopBtn.type = 'button';
+        stopBtn.className = 'btn-audio-mini';
+        stopBtn.style.color = 'var(--text-muted)';
+        stopBtn.setAttribute('aria-label', 'Stop audio playback');
+        stopBtn.textContent = '⏹ አቁም';
+        stopBtn.addEventListener('click', () => stopActiveAudio());
+
+        audioRow.appendChild(listenBtn);
+        audioRow.appendChild(stopBtn);
+        aiBubble.appendChild(audioRow);
+      }
+
+      async function reportFallbackMetric() {
+        console.warn('Yanchi AI fallback response served.');
+        try {
+          await fetch(`${API_BASE}/api/v1/metrics/fallback`, {
+            method: 'POST',
+            headers: getAuthHeaders(false)
+          });
+        } catch (_) {}
+      }
+
+      // 1. Consolidated Voice Pipeline (18s timeout)
       try {
         const formData = new FormData();
         formData.append('audio', blob, 'worker_voice.wav');
         formData.append('file', blob, 'worker_voice.wav');
         formData.append('language_code', 'am-ET');
         if (knownTranscript) {
-          formData.append('client_transcript', knownTranscript);
-          formData.append('question', knownTranscript);
+          formData.append('client_transcript', knownTranscript.slice(0, 1000));
         }
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 18000);
         const res = await fetch(`${API_BASE}/api/v1/voice-chat`, {
           method: 'POST',
-          body: formData
+          headers: getAuthHeaders(false),
+          body: formData,
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
 
         if (res.ok) {
           const data = await res.json();
-          const userQuery = data.transcribed_text || data.query || knownTranscript;
-          const aiAnswer = data.answer;
-          const engineBadge = data.engine || 'Amazon Transcribe (am-ET)';
+          const userQuery = data.transcript || data.query || knownTranscript;
+          const aiAnswer = data.answer || '';
+          const usedFallback = Boolean(data.used_fallback);
 
           if (!userQuery || data.unclear_audio || userQuery.trim() === '') {
             const aiBubble = document.createElement('div');
             aiBubble.className = 'chat-bubble-ai';
-            aiBubble.innerHTML = `
-              <div class="ai-reply-header">
-                <span class="ai-title-badge">🌸 ያንቺ AI የድምፅ ረዳት</span>
-              </div>
-              <div class="ai-answer-text">
-                ድምፅዎ በግልጽ አልተሰማም። እባክዎ ከታች ካሉት ዋና ጥያቄዎች አንዱን በመንካት በቀጥታ መልስ ያግኙ ወይም ጥያቄዎን በጽሑፍ ያስገቡ፦
-              </div>
-              <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
-                <button class="starter-chip" style="text-align:left; padding:10px 14px; font-size:13px;" onclick="askQuickQuestion('የትርፍ ሰዓት ክፍያ በአዋጅ ቁጥር 1156/2011 እንዴት ይሰላል?')">💰 የትርፍ ሰዓት ክፍያ ስሌት</button>
-                <button class="starter-chip" style="text-align:left; padding:10px 14px; font-size:13px;" onclick="askQuickQuestion('የወሊድ ፈቃድ በአዋጅ ቁጥር 1156/2011 ስንት ቀናት ነው?')">👶 የወሊድ ፈቃድ ድንጋጌ (120 ቀናት)</button>
-                <button class="starter-chip" style="text-align:left; padding:10px 14px; font-size:13px;" onclick="askQuickQuestion('የሕመም ፈቃድ መብቴ በአዋጅ 1156/2011 ምንድን ነው?')">🏥 የሕመም ፈቃድ መብትና ደመወዝ</button>
-                <button class="starter-chip" style="text-align:left; padding:10px 14px; font-size:13px;" onclick="askQuickQuestion('በሥራ ቦታ የሚፈጸም ትንኮሳና ጥቃት ሕጋዊ መፍትሔው ምንድን ነው?')">🛡️ የሥራ ቦታ ጥቃትና ትንኮሳ ጥበቃ</button>
-              </div>
-            `;
+            const header = document.createElement('div');
+            header.className = 'ai-reply-header';
+            const badge = document.createElement('span');
+            badge.className = 'ai-title-badge';
+            badge.textContent = '🌸 ያንቺ AI የድምፅ ረዳት';
+            header.appendChild(badge);
+            aiBubble.appendChild(header);
+
+            const msg = document.createElement('div');
+            msg.className = 'ai-answer-text';
+            msg.textContent = 'ድምፅዎ በግልጽ አልተሰማም። እባክዎ ከታች ካሉት ዋና ጥያቄዎች አንዱን ይምረጡ ወይም በጽሑፍ ይጠይቁ፦';
+            aiBubble.appendChild(msg);
+
+            const quickWrap = document.createElement('div');
+            quickWrap.style.display = 'flex';
+            quickWrap.style.flexDirection = 'column';
+            quickWrap.style.gap = '8px';
+            quickWrap.style.marginTop = '12px';
+            [
+              ['💰 የትርፍ ሰዓት ክፍያ ስሌት', 'የትርፍ ሰዓት ክፍያ በአዋጅ ቁጥር 1156/2019 እንዴት ይሰላል?'],
+              ['👶 የወሊድ ፈቃድ ድንጋጌ (120 ቀናት)', 'የወሊድ ፈቃድ በአዋጅ ቁጥር 1156/2019 ስንት ቀናት ነው?'],
+              ['🏥 የሕመም ፈቃድ መብትና ደመወዝ', 'የሕመም ፈቃድ መብቴ በአዋጅ 1156/2019 ምንድን ነው?'],
+              ['🛡️ የሥራ ቦታ ጥቃትና ትንኮሳ ጥበቃ', 'በሥራ ቦታ የሚፈጸም ትንኮሳና ጥቃት ሕጋዊ መፍትሔው ምንድን ነው?']
+            ].forEach(([label, q]) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'starter-chip';
+              btn.style.textAlign = 'left';
+              btn.style.padding = '10px 14px';
+              btn.style.fontSize = '13px';
+              btn.textContent = label;
+              btn.addEventListener('click', () => askQuickQuestion(q));
+              quickWrap.appendChild(btn);
+            });
+            aiBubble.appendChild(quickWrap);
             chatContainer.appendChild(aiBubble);
             chatContainer.scrollTop = chatContainer.scrollHeight;
-            if (statusLabel) statusLabel.innerText = 'በድምፅ ለመጠየቅ ማይክሮፎኑን ይጫኑ';
-            if (hint) hint.innerText = 'ጥያቄዎን በአማርኛ በግልጽ ይናገሩ';
-            await speakText(encodeURIComponent("ድምፅዎ በግልጽ አልተሰማም። እባክዎ ከታች ካሉት ጥያቄዎች አንዱን ይምረጡ።"));
+            if (statusLabel) statusLabel.textContent = 'በድምፅ ለመጠየቅ ማይክሮፎኑን ይጫኑ';
+            if (hint) hint.textContent = 'ጥያቄዎን በአማርኛ ወይም በእንግሊዝኛ ይናገሩ';
+            await speakText('ድምፅዎ በግልጽ አልተሰማም። እባክዎ ከታች ካሉት ጥያቄዎች አንዱን ይምረጡ።', 'am');
             return;
           }
 
-          // Append user question bubble with user's ACTUAL question!
           const userBubble = document.createElement('div');
           userBubble.className = 'chat-bubble-user';
-          userBubble.innerHTML = `🎤 <strong>[${engineBadge}]:</strong> ${userQuery}`;
+          userBubble.textContent = `🎤 ${userQuery}`;
           chatContainer.appendChild(userBubble);
           chatContainer.scrollTop = chatContainer.scrollHeight;
 
-          // Append AI reply bubble tailored to the worker's exact question
+          const detectedLang = detectInputLanguage(userQuery);
           const aiBubble = document.createElement('div');
           aiBubble.className = 'chat-bubble-ai';
-          const dynamicCitation = data.citation || 'አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና ዓለም አቀፍ የሥራ ድርጅት (ILO Conventions)';
-          recordConversationTurn(userQuery, aiAnswer);
-          const sourcesPills = (data.sources && data.sources.length) ? `
-            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:8px;">
-              ${data.sources.slice(0, 4).map(s => `<span style="background:rgba(128,0,32,0.08); color:var(--primary); font-size:11px; padding:3px 8px; border-radius:12px; border:1px solid rgba(128,0,32,0.18); font-weight:600;">✓ ${s}</span>`).join('')}
-            </div>
-          ` : '';
-
-          aiBubble.innerHTML = `
-            <div class="ai-reply-header">
-              <span class="ai-title-badge">🌸 ያንቺ AI የሕግ ረዳት (CfA RAG)</span>
-              <span style="font-size: 11px; color: var(--success-text);">✓ በሕግ የተደገፈ</span>
-            </div>
-            <div class="ai-answer-text">${aiAnswer}</div>
-            <div class="ai-citation-box">📌 <strong>የሕግ ድንጋጌ፦</strong> ${dynamicCitation}${sourcesPills}</div>
-            <div class="ai-audio-action-row">
-              <button class="btn-audio-mini" onclick="speakText('${encodeURIComponent(aiAnswer.slice(0, 350))}')">
-                <span>🔊 መልሱን በድምፅ ስማ / ድጋሚ አዳምጥ</span>
-              </button>
-              <button class="btn-audio-mini" style="color: var(--text-muted);" onclick="stopActiveAudio()">
-                <span>⏹ አቁም</span>
-              </button>
-            </div>
-          `;
+          renderSafeAiBubble(aiBubble, {
+            answerText: aiAnswer,
+            citationText: data.citation || '',
+            sourcesList: data.sources || [],
+            usedFallback,
+            isCrisisTriage: Boolean(data.is_crisis_triage),
+            langCode: detectedLang
+          });
           chatContainer.appendChild(aiBubble);
           chatContainer.scrollTop = chatContainer.scrollHeight;
+          recordConversationTurn(userQuery, aiAnswer);
+          if (usedFallback) reportFallbackMetric();
 
-          if (statusLabel) statusLabel.innerText = 'በድምፅ ለመጠየቅ ማይክሮፎኑን ይጫኑ';
-          if (hint) hint.innerText = 'ጥያቄዎን በአማርኛ በግልጽ ይናገሩ';
+          if (statusLabel) statusLabel.textContent = 'በድምፅ ለመጠየቅ ማይክሮፎኑን ይጫኑ';
+          if (hint) hint.textContent = 'ጥያቄዎን በአማርኛ ወይም በእንግሊዝኛ ይናገሩ';
 
-          // Auto-play spoken reply safely without triggering fallback
           try {
-            speakText(encodeURIComponent(aiAnswer.slice(0, 160)));
+            speakText(aiAnswer.slice(0, 160), detectedLang);
           } catch (audioErr) {
             console.warn("Spoken reply warning:", audioErr);
           }
           return;
         }
       } catch (err) {
-        console.warn("Direct voice-chat error, falling back to transcribe + text RAG:", err);
+        console.warn("Voice-chat error, falling back to text pipeline:", err);
       }
 
-      // 2. Fallback path if voice-chat network fails
       if (knownTranscript) {
         await handleWorkerQuestion(knownTranscript);
       } else {
-        if (statusLabel) statusLabel.innerText = 'ድምፅዎ በግልጽ አልተሰማም';
-        if (hint) hint.innerText = 'እባክዎ እንደገና ይሞክሩ ወይም ከታች ያሉትን ጥያቄዎች ይጫኑ';
+        if (statusLabel) statusLabel.textContent = 'ድምፅዎ በግልጽ አልተሰማም';
+        if (hint) hint.textContent = 'እባክዎ እንደገና ይሞክሩ ወይም ከታች ያሉትን ጥያቄዎች ይጫኑ';
       }
     }
 
-    // Ask Starter Question Chip
     function askQuickQuestion(questionText) {
       handleWorkerQuestion(questionText);
     }
 
-    // Text Chat Form Submit
     function handleTextChatSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('chatInputText');
-      const text = input.value.trim();
+      const text = input.value.trim().slice(0, 1000);
       if (!text) return;
       input.value = '';
       handleWorkerQuestion(text);
     }
 
-    // Central Question Processing (Q&A + Synthesis)
-    async function handleWorkerQuestion(questionText) {
+    // Consolidated Single Answer Pipeline (Primary /api/v1/chat + at most 1 fallback to /api/v1/legal-qa, 18s max timeout)
+    async function handleWorkerQuestion(rawQuestionText) {
+      const questionText = String(rawQuestionText || '').trim().slice(0, 1000);
+      if (!questionText) return;
+      const detectedLang = detectInputLanguage(questionText);
       const chatContainer = document.getElementById('chatHistoryContainer');
 
-      // Append user bubble
       const userBubble = document.createElement('div');
       userBubble.className = 'chat-bubble-user';
-      userBubble.innerText = questionText;
+      userBubble.textContent = questionText;
       chatContainer.appendChild(userBubble);
       chatContainer.scrollTop = chatContainer.scrollHeight;
 
-      // Append loading AI bubble
       const aiBubble = document.createElement('div');
       aiBubble.className = 'chat-bubble-ai';
-      aiBubble.innerHTML = `
-        <div class="ai-reply-header">
-          <span class="ai-title-badge">🌸 ያንቺ AI የሕግ ረዳት</span>
-          <span style="font-size: 11px; color: var(--primary);">በመፈለግ ላይ...</span>
-        </div>
-        <div class="ai-answer-text">ጥያቄዎን በአዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) መሠረት በመመርመር ላይ ነኝ...</div>
-      `;
+      const loadHeader = document.createElement('div');
+      loadHeader.className = 'ai-reply-header';
+      const loadBadge = document.createElement('span');
+      loadBadge.className = 'ai-title-badge';
+      loadBadge.textContent = '🌸 ያንቺ AI የሕግ ረዳት';
+      const loadStatus = document.createElement('span');
+      loadStatus.style.fontSize = '11px';
+      loadStatus.style.color = 'var(--primary)';
+      loadStatus.textContent = 'በመፈለግ ላይ...';
+      loadHeader.appendChild(loadBadge);
+      loadHeader.appendChild(loadStatus);
+      const loadBody = document.createElement('div');
+      loadBody.className = 'ai-answer-text';
+      loadBody.textContent = 'ጥያቄዎን በአዋጅ ቁጥር 1156/2019 መሠረት በመመርመር ላይ ነኝ...';
+      aiBubble.appendChild(loadHeader);
+      aiBubble.appendChild(loadBody);
       chatContainer.appendChild(aiBubble);
       chatContainer.scrollTop = chatContainer.scrollHeight;
 
-      let answerText = "";
-      let citationText = "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና ዓለም አቀፍ የሥራ ድርጅት (ILO Conventions)";
+      let answerText = '';
+      let citationText = '';
       let sourcesList = [];
+      let usedFallback = false;
+      let isCrisisTriage = false;
 
-      // Step 1: Primary CfA RAG /api/chat (Assistant A — AFZQIRV5FQ + local KB + dynamic ILO/Proclamation sources)
+      // Primary unified RAG endpoint with 18s overall timeout
       try {
-        const chatRes = await fetch(`${API_BASE}/api/chat`, {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 18000);
+        const chatRes = await fetch(`${API_BASE}/api/v1/chat`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders(true),
           body: JSON.stringify({
             query: questionText,
-            language: 'Amharic',
+            language: detectedLang,
             session_history: getBoundedHistory()
-          })
+          }),
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
 
         if (chatRes.ok) {
           const chatData = await chatRes.json();
           if (chatData && chatData.answer) {
             answerText = chatData.answer;
-            citationText = chatData.citation || 'አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) እና ILO Conventions';
+            citationText = chatData.citation || '';
             sourcesList = chatData.sources || [];
+            usedFallback = Boolean(chatData.used_fallback);
+            isCrisisTriage = Boolean(chatData.is_crisis_triage);
           }
         }
       } catch (e) {
-        console.warn("Primary RAG chat note:", e);
+        console.warn("Primary chat request failed:", e);
       }
 
-      // Step 2: Backup RAG Assistant B (/api/v1/workers-rights/ask)
+      // Single Fallback: Deterministic No-AI Law Lookup (/api/v1/legal-qa)
       if (!answerText) {
+        usedFallback = true;
         try {
-          const wrRes = await fetch(`${API_BASE}/api/v1/workers-rights/ask`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: questionText,
-              language: 'Amharic',
-              session_history: getBoundedHistory()
-            })
-          });
-
-          if (wrRes.ok) {
-            const wrData = await wrRes.json();
-            if (wrData && wrData.answer) {
-              answerText = wrData.answer;
-              citationText = wrData.citation || "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) (CfA Vector Store & Bedrock Nova Pro)";
-              sourcesList = wrData.sources || [];
-            }
-          }
-        } catch (e) {
-          console.warn("Workers rights query note:", e);
-        }
-      }
-
-      // Step 3: Emergency Assistant C (constrained statutory summary prompt, no retrieval)
-      if (!answerText) {
-        try {
-          const cfaRes = await fetch(`${API_BASE}/api/v1/cfa-chat`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              prompt: questionText,
-              system_prompt: AMHARIC_SYSTEM_PROMPT,
-              model: 'bedrock-nvidia-nemotron-nano-12b-v2'
-            })
-          });
-
-          if (cfaRes.ok) {
-            const cfaData = await cfaRes.json();
-            const cfaReply = cfaData && (cfaData.content || cfaData.response || (cfaData.data && cfaData.data.choices && cfaData.data.choices[0] && cfaData.data.choices[0].message && cfaData.data.choices[0].message.content));
-            if (cfaReply) {
-              answerText = cfaReply;
-              citationText = "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) (Emergency Summary AI)";
-            }
-          }
-        } catch (e) {
-          console.warn("CFA Chat query fallback:", e);
-        }
-      }
-
-      // Step 4: No-AI Law Lookup (wraps English statutory output in Amharic framing)
-      if (!answerText) {
-        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
           const qaRes = await fetch(`${API_BASE}/api/v1/legal-qa`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(true),
             body: JSON.stringify({
               question: questionText,
-              language: 'am',
+              language: detectedLang,
               ghost_mode: activeMode === 'ghost'
-            })
+            }),
+            signal: controller.signal
           });
+          clearTimeout(timeoutId);
 
           if (qaRes.ok) {
             const qaData = await qaRes.json();
-            answerText = qaData.answer;
+            answerText = qaData.answer || '';
+            isCrisisTriage = Boolean(qaData.is_crisis_triage);
             if (qaData.sources && qaData.sources.length > 0) {
-              citationText = "አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) — " + qaData.sources.map(s => s.article).join(', ');
+              citationText = "አዋጅ ቁጥር 1156/2019 — " + qaData.sources.map(s => s.article).join(', ');
             }
           }
         } catch (e) {
@@ -2127,63 +2168,50 @@
         }
       }
 
-      // Step 5: Offline Fallback (isolated hotline constant + standardized Proclamation 1156/2019 citations)
+      // Honest Offline Fallback without unverified phone numbers or hardcoded legal guesses
       if (!answerText) {
-        const hotlineClause = OFFLINE_HOTLINE_NUMBER
-          ? ` ለተጨማሪ እርዳታ ነፃ መስመር ${OFFLINE_HOTLINE_NUMBER} ወይም የሠራተኛ ቁጥጥር ቢሮን/የሠራተኛ ማህበርን ያነጋግሩ።`
-          : ` ለተጨማሪ እርዳታ የሠራተኛ ቁጥጥር ቢሮን፣ የሠራተኛ ማህበር ተወካይን ወይም የሕግ ድጋፍ ቢሮን ያነጋግሩ።`;
-        answerText = "በኢትዮጵያ የአሰሪና ሠራተኛ አዋጅ ቁጥር 1156/2019 (1156/2011 ዓ.ም) መሠረት መደበኛ የሥራ ሰዓት በቀን 8 ሰዓት (በሳምንት 48 ሰዓት) ሲሆን ትርፍ ሰዓት በ1.5x–2.5x ይሰላል (አንቀጽ 61፣ 68)፤ የወሊድ ፈቃድ 120 ተከታታይ ቀናት ሙሉ ደመወዝ ነው (አንቀጽ 88፣ ILO C183)፣ ነፍሰ ጡር ሠራተኛ በሌሊትና በትርፍ ሰዓት አትሠራም (አንቀጽ 87)፣ እንዲሁም ከወሲባዊ ትንኮሳ የ90 ቀናት ካሳ ጥበቃ አለ (አንቀጽ 14(1)(f) እና 32(1)(b)፣ ILO C190)።" + hotlineClause + " ይህ ትምህርታዊ የሕግ መረጃ እንጂ የፍርድ ቤት ውክልና አይደለም።";
+        usedFallback = true;
+        answerText = detectedLang === 'am'
+          ? 'ይቅርታ ውድ ጓደኛዬ፣ አገልግሎቱን በአሁኑ ጊዜ ማግኘት አልተቻለም። ለትክክለኛ የሕግ ድጋፍ የሠራተኛ ቁጥጥር ቢሮን (MoLS)፣ የፋብሪካውን የሠራተኛ ማህበር ተወካይ ወይም የአካባቢ የሕግ ድጋፍ ቢሮን ያነጋግሩ፤ አፋጣኝ የአካል አደጋ ካለ 991 ይደውሉ።'
+          : 'I am sorry, the legal lookup service could not be reached right now. Please contact a Ministry of Labor and Skills (MoLS) labor inspector, factory trade union representative, or local legal aid office; call 991 in an immediate physical emergency.';
       }
 
-      const sourcesPills = (sourcesList && sourcesList.length) ? `
-        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:8px;">
-          ${sourcesList.slice(0, 4).map(s => `<span style="background:rgba(128,0,32,0.08); color:var(--primary); font-size:11px; padding:3px 8px; border-radius:12px; border:1px solid rgba(128,0,32,0.18); font-weight:600;">✓ ${s}</span>`).join('')}
-        </div>
-      ` : '';
+      if (usedFallback) {
+        reportFallbackMetric();
+      }
 
-      // Render finalized AI bubble
-      aiBubble.innerHTML = `
-        <div class="ai-reply-header">
-          <span class="ai-title-badge">🌸 ያንቺ AI የሕግ ረዳት</span>
-          <span style="font-size: 11px; color: var(--success-text);">✓ ተጠናቋል</span>
-        </div>
-        <div class="ai-answer-text">${answerText}</div>
-        <div class="ai-citation-box">📌 <strong>የሕግ ድንጋጌ፦</strong> ${citationText}${sourcesPills}</div>
-        <div class="ai-audio-action-row">
-          <button class="btn-audio-mini" onclick="speakText('${encodeURIComponent(answerText.slice(0, 350))}')">
-            <span>🔊 መልሱን በድምፅ ስማ / ድጋሚ አዳምጥ</span>
-          </button>
-          <button class="btn-audio-mini" style="color: var(--text-muted);" onclick="stopActiveAudio()">
-            <span>⏹ አቁም</span>
-          </button>
-        </div>
-      `;
+      renderSafeAiBubble(aiBubble, {
+        answerText,
+        citationText,
+        sourcesList,
+        usedFallback,
+        isCrisisTriage,
+        langCode: detectedLang
+      });
       chatContainer.scrollTop = chatContainer.scrollHeight;
       recordConversationTurn(questionText, answerText);
 
-      // Auto-play spoken reply safely (<1.0s synthesis)
       try {
-        speakText(encodeURIComponent(answerText.slice(0, 160)));
+        speakText(answerText.slice(0, 160), detectedLang);
       } catch (audioErr) {
         console.warn("Spoken reply warning:", audioErr);
       }
     }
 
-    // Audio Speech Synthesizer & Safe Player (Single-stream audio with mutex to eliminate echo)
-    async function speakText(encodedText) {
+    // Audio Speech Synthesizer & Safe Player
+    async function speakText(rawText, langCode = 'am') {
       stopActiveAudio();
       const thisSessionId = ++activeSpeechSessionId;
-      const text = decodeURIComponent(encodedText);
-      if (!text || !text.trim()) return;
+      const text = String(rawText || '').trim();
+      if (!text) return;
 
       try {
         const response = await fetch(`${API_BASE}/api/v1/synthesize`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: text, language: 'am' })
+          headers: getAuthHeaders(true),
+          body: JSON.stringify({ text: text.slice(0, 1000), language: langCode })
         });
 
-        // Stale session check: abort if user stopped audio or asked another question
         if (thisSessionId !== activeSpeechSessionId) return;
 
         if (response.ok) {
@@ -2196,7 +2224,6 @@
             currentAudio = audio;
             audio.volume = 1.0;
 
-            // Make sure browser speech synthesis is completely silenced
             if (window.speechSynthesis) {
               try { window.speechSynthesis.cancel(); } catch (_) {}
             }
@@ -2207,26 +2234,24 @@
               }
             };
             audio.onended = () => {
-              if (currentAudio === audio) {
-                currentAudio = null;
-              }
+              if (currentAudio === audio) currentAudio = null;
               URL.revokeObjectURL(audioUrl);
             };
-            audio.onerror = (e) => {
+            audio.onerror = () => {
               URL.revokeObjectURL(audioUrl);
               if (currentAudio === audio) currentAudio = null;
               if (thisSessionId === activeSpeechSessionId) {
-                playGeneralSpeech(text, thisSessionId);
+                playGeneralSpeech(text, thisSessionId, langCode);
               }
             };
 
             try {
               await audio.play();
-              return; // Clean single-stream audio playback succeeded; do NOT fallback to Web Speech
+              return;
             } catch (playErr) {
               console.warn("Audio element play error:", playErr);
               if (thisSessionId === activeSpeechSessionId) {
-                playGeneralSpeech(text, thisSessionId);
+                playGeneralSpeech(text, thisSessionId, langCode);
               }
               return;
             }
@@ -2236,31 +2261,22 @@
         console.warn("TTS playback note:", err);
       }
 
-      // Smooth fallback to browser speech synthesis ONLY if current session is active and no audio is playing
       if (thisSessionId === activeSpeechSessionId) {
-        playGeneralSpeech(text, thisSessionId);
+        playGeneralSpeech(text, thisSessionId, langCode);
       }
     }
 
-    function playGeneralSpeech(speechText, expectedSessionId) {
+    function playGeneralSpeech(speechText, expectedSessionId, langCode = 'am') {
       if (expectedSessionId !== undefined && expectedSessionId !== activeSpeechSessionId) return;
-      if (currentAudio && !currentAudio.paused) return; // Prevent dual speech echo
+      if (currentAudio && !currentAudio.paused) return;
       if (!window.speechSynthesis) return;
 
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(speechText);
-        utter.lang = 'am-ET';
+        utter.lang = langCode === 'en' ? 'en-US' : 'am-ET';
         utter.rate = 0.95;
         utter.volume = 1.0;
-        utter.onend = () => {
-          if (expectedSessionId === undefined || expectedSessionId === activeSpeechSessionId) {
-            // Clean completion
-          }
-        };
-        utter.onerror = () => {
-          // Handled
-        };
         window.speechSynthesis.speak(utter);
       } catch (err) {
         console.warn("Browser speech general fallback error:", err);
@@ -2276,8 +2292,8 @@
       const restDay = parseFloat(document.getElementById('calcRestDay').value) || 0;
       const holiday = parseFloat(document.getElementById('calcHoliday').value) || 0;
 
-      if (basicPay <= 0) {
-        alert('እባክዎ ትክክለኛ ወርሃዊ መሠረታዊ ደመወዝ ያስገቡ።');
+      if (basicPay <= 0 || divisor <= 0) {
+        alert('እባክዎ ትክክለኛ ወርሃዊ መሠረታዊ ደመወዝ እና የሰዓት መከፋፈያ ያስገቡ።');
         return;
       }
 
@@ -2304,7 +2320,6 @@
         console.warn("Live wage calculation error, using statutory formula fallback:", err);
       }
 
-      // Local statutory fallback if network interrupted
       const hourly = basicPay / divisor;
       const daySub = hourly * 1.5 * daytime;
       const nightSub = hourly * 1.75 * nighttime;
@@ -2312,9 +2327,17 @@
       const holSub = hourly * 2.5 * holiday;
       const totalOt = daySub + nightSub + restSub + holSub;
       const gross = basicPay + totalOt;
+      const warnings = [];
+      if (daytime + nighttime > 4) {
+        warnings.push('የቀን ትርፍ ሰዓት በአዋጅ ቁጥር 1156/2019 አንቀጽ 67(2) ከተፈቀደው 4 ሰዓት/ቀን ይበልጣል።');
+      }
+      if (daytime + nighttime + restDay + holiday > 12) {
+        warnings.push('ጠቅላላ ትርፍ ሰዓት በአንቀጽ 67(2) ከተፈቀደው 12 ሰዓት/ሳምንት ይበልጣል።');
+      }
 
       renderWageCalculation({
         hourly_rate: hourly,
+        warnings,
         breakdown: {
           daytime_overtime: { subtotal: daySub },
           nighttime_overtime: { subtotal: nightSub },
@@ -2329,14 +2352,25 @@
     }
 
     function renderWageCalculation(data) {
-      document.getElementById('resHourlyRate').innerText = data.hourly_rate.toFixed(2) + ' ብር/ሰዓት';
-      document.getElementById('resDaytimePay').innerText = data.breakdown.daytime_overtime.subtotal.toFixed(2) + ' ብር';
-      document.getElementById('resNighttimePay').innerText = data.breakdown.nighttime_overtime.subtotal.toFixed(2) + ' ብር';
-      document.getElementById('resRestDayPay').innerText = data.breakdown.weekly_rest_day_overtime.subtotal.toFixed(2) + ' ብር';
-      document.getElementById('resHolidayPay').innerText = data.breakdown.public_holiday_overtime.subtotal.toFixed(2) + ' ብር';
+      document.getElementById('resHourlyRate').textContent = data.hourly_rate.toFixed(2) + ' ብር/ሰዓት';
+      document.getElementById('resDaytimePay').textContent = data.breakdown.daytime_overtime.subtotal.toFixed(2) + ' ብር';
+      document.getElementById('resNighttimePay').textContent = data.breakdown.nighttime_overtime.subtotal.toFixed(2) + ' ብር';
+      document.getElementById('resRestDayPay').textContent = data.breakdown.weekly_rest_day_overtime.subtotal.toFixed(2) + ' ብር';
+      document.getElementById('resHolidayPay').textContent = data.breakdown.public_holiday_overtime.subtotal.toFixed(2) + ' ብር';
 
-      document.getElementById('resTotalOvertime').innerText = data.final_results.total_overtime_pay.toFixed(2) + ' ብር';
-      document.getElementById('resGrossEarnings').innerText = data.final_results.gross_earnings.toFixed(2) + ' ብር';
+      document.getElementById('resTotalOvertime').textContent = data.final_results.total_overtime_pay.toFixed(2) + ' ብር';
+      document.getElementById('resGrossEarnings').textContent = data.final_results.gross_earnings.toFixed(2) + ' ብር';
+
+      const warnBox = document.getElementById('wageWarningsBox');
+      if (warnBox) {
+        if (data.warnings && data.warnings.length > 0) {
+          warnBox.style.display = 'block';
+          warnBox.textContent = '⚠ ' + data.warnings.join(' ');
+        } else {
+          warnBox.style.display = 'none';
+          warnBox.textContent = '';
+        }
+      }
 
       const box = document.getElementById('wageResultsBox');
       box.style.display = 'block';
@@ -2345,14 +2379,10 @@
 
     function speakWageResults() {
       const basic = document.getElementById('calcBasicPay').value;
-      const ot = document.getElementById('resTotalOvertime').innerText;
-      const gross = document.getElementById('resGrossEarnings').innerText;
+      const ot = document.getElementById('resTotalOvertime').textContent;
+      const gross = document.getElementById('resGrossEarnings').textContent;
       const speech = `የደመወዝ ስሌት ማጠቃለያ፦ መሠረታዊ ደመወዝዎ ${basic} ብር ነው። ጠቅላላ የተጨማሪ ሰዓት ክፍያ ${ot} ሲሆን፣ ጠቅላላ ተከፋይ ደመወዝዎ ${gross} ሆኖ ተሰልቷል።`;
-      speakText(encodeURIComponent(speech));
-    }
-
-    function contactAmbassador(name, park) {
-      alert(`ከአምባሳደር ${name} (${park}) ጋር ሚስጥራዊ ግንኙነት ተጀምሯል። በአጭር ጊዜ ውስጥ መልእክት ይደርስዎታል ወይም በቴሌግራም @YanchiAmbassador ያግኙዋቸው።`);
+      speakText(speech, 'am');
     }
 
     // Stealth Calculator State & Logic
@@ -2379,10 +2409,11 @@
 
     function calcInput(val) {
       secretBuffer += val;
-      if (secretBuffer.length > 8) secretBuffer = secretBuffer.slice(-8);
+      if (secretBuffer.length > 12) secretBuffer = secretBuffer.slice(-12);
 
-      // Secret codes: 1156= (Proclamation) or 2019= (Year)
-      if (secretBuffer.endsWith('1156=') || secretBuffer.endsWith('2019=')) {
+      // Configurable unlock code injected from backend settings
+      const unlockCode = _bootCfg.unlockCode || '';
+      if (unlockCode && secretBuffer.endsWith(unlockCode)) {
         toggleStealth(false);
         return;
       }

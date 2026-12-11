@@ -23,7 +23,7 @@ _calculator = WageCalculator()
     description=(
         "Computes statutory wage and overtime pay under Ethiopian Labour Proclamation No. 1156/2019. "
         "Outputs Category Breakdown FIRST, and Final Calculated Results SECOND. "
-        "Uses 208 hours/month as standard divisor."
+        "Uses 208 hours/month as an explicit default assumption (customizable via monthly_hours_divisor)."
     ),
     status_code=status.HTTP_200_OK,
 )

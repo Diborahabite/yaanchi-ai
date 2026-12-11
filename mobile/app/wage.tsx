@@ -97,7 +97,7 @@ export default function WageCalculatorScreen() {
           {/* Monthly Hours Divisor */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Monthly Hours Divisor / የወር መደበኛ የሥራ ሰዓት</Text>
-            <Text style={styles.hintText}>Default: 208 hrs (48 hrs/week, Art. 61)</Text>
+            <Text style={styles.hintText}>Default assumption: 208 hrs/month (48 hrs/week — editable if contract differs)</Text>
             <View style={styles.inputRow}>
               <Text style={styles.currencyPrefix}>HRS</Text>
               <TextInput
@@ -280,7 +280,7 @@ export default function WageCalculatorScreen() {
         <View style={styles.disclaimerBox}>
           <Ionicons name="information-circle-outline" size={16} color={Colors.textMuted} />
           <Text style={styles.disclaimerText}>
-            Statutory calculation under Ethiopian Labour Proclamation No. 1156/2019. Standard divisor: 208 hrs/month. Consult a qualified labour lawyer for legal advice.
+            Statutory calculation under Ethiopian Labour Proclamation No. 1156/2019 (208 hrs/month is a customizable default assumption; overtime capped at 4 hrs/day and 12 hrs/week under Art. 67(2)). Consult a qualified labour lawyer for legal advice.
           </Text>
         </View>
       </ScrollView>

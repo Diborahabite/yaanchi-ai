@@ -1,24 +1,24 @@
 {
   "expo": {
-    "name": "Yanchi AI",
-    "slug": "yanchi-ai",
+    "name": "Quick Calc",
+    "slug": "quick-calc",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "splash": {
-      "backgroundColor": "#800020"
+      "backgroundColor": "#ECEEF2"
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.yanchi.ai"
+      "bundleIdentifier": "com.utility.quickcalc"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#800020"
+        "backgroundColor": "#ECEEF2"
       },
-      "package": "com.yanchi.ai"
+      "package": "com.utility.quickcalc"
     },
     "plugins": ["expo-router"],
-    "scheme": "yanchi"
+    "scheme": "quickcalc"
   }
 }

@@ -74,7 +74,7 @@ export default function HubScreen() {
         {isGhostMode && (
           <View style={styles.ghostBanner}>
             <Ionicons name="glasses-outline" size={16} color={Colors.warning} />
-            <Text style={styles.ghostBannerText}>Ghost Mode — No data stored / ምንም ውሂብ አይቀመጥም</Text>
+            <Text style={styles.ghostBannerText}>Ghost Mode — No database storage; transient AI/speech processing cleared on exit</Text>
           </View>
         )}
 
